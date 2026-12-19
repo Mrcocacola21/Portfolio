@@ -4,28 +4,47 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="color-scheme" content="dark" />
-  <title>Mrcocacola21 • Portfolio</title>
+  <title>Mrcocacola21 • Maksym Zienienkov • Portfolio</title>
 
-  <meta name="description" content="Mrcocacola21 (Maksym Zienienkov) — Student • Data Software Engineering. Anime-styled one-page portfolio." />
-  <meta name="theme-color" content="#0b0b10" />
+  <meta name="description" content="Maksym Zienienkov (Mrcocacola21) — 4th-year student at NTU “KhPI”, EPAM university practice and EPAM Campus alumnus. Full-stack, data and realtime projects." />
+  <meta name="author" content="Maksym Zienienkov" />
+  <meta name="theme-color" content="#07070b" />
+  <link rel="canonical" href="https://mrcocacola21.github.io/Portfolio/" />
 
   <!-- Open Graph -->
   <meta property="og:title" content="Mrcocacola21 • Portfolio" />
-  <meta property="og:description" content="Student • Data Software Engineering • Anime-styled one-page portfolio." />
+  <meta property="og:description" content="4th-year student • EPAM practice & Campus • Full-stack, data and realtime projects." />
   <meta property="og:type" content="website" />
-  <meta property="og:image" content="./assets/og.png" />
+  <meta property="og:url" content="https://mrcocacola21.github.io/Portfolio/" />
+  <meta property="og:image" content="https://mrcocacola21.github.io/Portfolio/assets/og.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Person",
+    "name": "Maksym Zienienkov",
+    "alternateName": "Mrcocacola21",
+    "url": "https://mrcocacola21.github.io/Portfolio/",
+    "affiliation": { "@type": "CollegeOrUniversity", "name": "National Technical University “Kharkiv Polytechnic Institute”" },
+    "sameAs": [
+      "https://github.com/Mrcocacola21",
+      "https://www.linkedin.com/in/zienienkov-maksym-123b1039b/",
+      "https://t.me/MrCocaCola21"
+    ]
+  }
+  </script>
 
   <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml" />
-  <link rel="preload" href="./styles.css" as="style" />
   <link rel="stylesheet" href="./styles.css" />
 
   <!-- Fonts (CDN, no build) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;600;700&family=Oxanium:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;600;700&family=Oxanium:wght@400;600;700&family=Rubik:wght@400;500;600&family=Exo+2:wght@600;700&display=swap" rel="stylesheet" />
 
-  <!-- Icons -->
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/devicon.min.css" />
+  <!-- Icons (pinned version so icons never disappear after an upstream rename) -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/devicons/devicon@v2.18.0/devicon.min.css" />
 </head>
 
 <body>
@@ -47,10 +66,11 @@
       </a>
 
       <nav class="nav" aria-label="Primary">
-        <a class="nav__a" href="#top" data-i18n="nav_top">About me</a>
+        <a class="nav__a" href="#top" data-i18n="nav_top">Home</a>
+        <a class="nav__a" href="#journey" data-i18n="nav_journey">Path</a>
         <a class="nav__a" href="#stack" data-i18n="nav_stack">Stack</a>
         <a class="nav__a" href="#projects" data-i18n="nav_projects">Projects</a>
-        <a class="nav__a" href="#lore" data-i18n="nav_lore">Lore</a>
+        <a class="nav__a" href="#lore" data-i18n="nav_lore">About</a>
         <a class="nav__a" href="#contact" data-i18n="nav_contact">Contact</a>
       </nav>
 
@@ -62,8 +82,8 @@
         <button class="chip chip--ghost" id="fxBtn" type="button" aria-label="Toggle High FX">
           <span class="chip__dot" aria-hidden="true"></span>
           <span id="fxLabel">FX</span>
-        </button>        
-        <a class="chip" href="https://github.com/Mrcocacola21" target="_blank" rel="noopener noreferrer">
+        </button>
+        <a class="chip chip--gh" href="https://github.com/Mrcocacola21" target="_blank" rel="noopener noreferrer" aria-label="GitHub">
           <i class="devicon-github-original" aria-hidden="true"></i><span>GitHub</span>
         </a>
       </div>
@@ -82,16 +102,16 @@
       aria-labelledby="hero-title">
       <div class="container grid hero__grid">
         <div class="hero__copy">
-          <p class="kicker" data-i18n="hero_kicker">UA • Kyiv time • Desktop-first</p>
+          <p class="kicker" data-i18n="hero_kicker">UA • 4th-year student • EPAM-trained</p>
           <h1 class="h1 split" id="hero-title" data-i18n="hero_title">Mrcocacola21</h1>
           <p class="sub split" data-i18n="hero_sub">
-            Student • Data Software Engineering<br />
-            Building systems that feel like magic.
+            Maksym Zienienkov — 4th-year student at NTU “KhPI”.<br />
+            EPAM practice &amp; Campus alumnus. Building systems that feel like magic.
           </p>
 
           <div class="hero__cta">
-            <a class="btn" href="https://github.com/Mrcocacola21" target="_blank" rel="noopener noreferrer" data-i18n="btn_github">
-              Open GitHub
+            <a class="btn" href="#projects" data-i18n="btn_projects">
+              See projects
               <span class="btn__shine" aria-hidden="true"></span>
             </a>
             <a class="btn btn--ghost" href="#contact" data-i18n="btn_contact">
@@ -102,7 +122,7 @@
           <dl class="hero__meta">
             <div class="stat">
               <dt class="stat__k" data-i18n="stat_role_k">Role</dt>
-              <dd class="stat__v">Student</dd>
+              <dd class="stat__v" data-i18n="stat_role_v">Student</dd>
             </div>
             <div class="stat">
               <dt class="stat__k" data-i18n="stat_focus_k">Focus</dt>
@@ -115,7 +135,7 @@
           </dl>
 
           <div class="hero__hint" data-i18n="hint_scroll">
-            Scroll ↓ for sections / anchors
+            Scroll ↓ — path, stack, quests
           </div>
         </div>
 
@@ -123,9 +143,70 @@
           <div class="waifu__frame">
             <img class="lazy" data-src="./assets/waifu-hero.webp" alt="" width="680" height="760" />
           </div>
-          <figcaption class="waifu__cap" data-i18n="waifu_cap">
-          </figcaption>
         </figure>
+      </div>
+    </section>
+
+    <!-- JOURNEY -->
+    <section class="section" id="journey" data-theme
+      data-bg0="#06060a" data-bg1="#07140f"
+      data-accent="#2fe39a" data-accent2="#3fd0ff"
+      aria-labelledby="journey-title">
+      <div class="container">
+        <div class="section__head">
+          <div class="chipline">
+            <span class="chipline__chip" data-i18n="journey_chip">Main Story</span>
+            <span class="chipline__dot"></span>
+            <span class="chipline__txt" data-i18n="journey_sub">How I got here — university, EPAM, own projects.</span>
+          </div>
+          <h2 class="h2 split" id="journey-title" data-i18n="journey_title">My path</h2>
+        </div>
+
+        <div class="grid journey__grid">
+        <ol class="timeline">
+          <li class="card step">
+            <div class="step__top">
+              <span class="step__num">01</span>
+              <span class="tag" data-i18n="step1_tag">University</span>
+            </div>
+            <h3 class="h3" data-i18n="step1_title">NTU “KhPI”</h3>
+            <p class="p" data-i18n="step1_desc">Now in my 4th year. Algorithms, OOP, databases, optimisation methods, information systems, parallel &amp; distributed computing — and a lot of coursework turned into real apps.</p>
+          </li>
+
+          <li class="card step step--epam">
+            <div class="step__top">
+              <span class="step__num">02</span>
+              <span class="tag tag--epam" data-i18n="step2_tag">EPAM • Practice</span>
+            </div>
+            <h3 class="h3" data-i18n="step2_title">University practice with EPAM</h3>
+            <p class="p" data-i18n="step2_desc">Industrial practice at the university under the mentorship of EPAM engineers: Git, code review and production-grade standards from day one.</p>
+          </li>
+
+          <li class="card step step--epam">
+            <div class="step__top">
+              <span class="step__num">03</span>
+              <span class="tag tag--epam" data-i18n="step3_tag">EPAM • Campus</span>
+            </div>
+            <h3 class="h3" data-i18n="step3_title">EPAM Campus training</h3>
+            <p class="p" data-i18n="step3_desc">After the practice I continued into the EPAM Campus program: a deeper engineering track with hands-on tasks, cloud (AWS) basics and regular feedback from mentors.</p>
+          </li>
+
+          <li class="card step step--now">
+            <div class="step__top">
+              <span class="step__num">04</span>
+              <span class="tag tag--now"><span class="live" aria-hidden="true"></span><span data-i18n="step4_tag">Now</span></span>
+            </div>
+            <h3 class="h3" data-i18n="step4_title">Shipping my own projects</h3>
+            <p class="p" data-i18n="step4_desc">Authoritative game servers, full-stack platforms, microservices and data pipelines — with tests, CI and Docker. Open to new challenges.</p>
+          </li>
+        </ol>
+
+          <figure class="waifu waifu--side waifu--journey" aria-hidden="true">
+            <div class="waifu__frame">
+              <img class="lazy" data-src="./assets/waifu-journey.webp" alt="" width="790" height="1200" />
+            </div>
+          </figure>
+        </div>
       </div>
     </section>
 
@@ -139,39 +220,79 @@
           <div class="chipline">
             <span class="chipline__chip" data-i18n="stack_chip">Tech Arsenal</span>
             <span class="chipline__dot"></span>
-            <span class="chipline__txt" data-i18n="stack_sub">What I build with (and what I'm learning next).</span>
+            <span class="chipline__txt" data-i18n="stack_sub">What I actually build with — every item is used in a repo below.</span>
           </div>
-          <h2 class="h2 split" id="stack-title" data-i18n="stack_title">Tools & Tech</h2>
+          <h2 class="h2 split" id="stack-title" data-i18n="stack_title">Tools &amp; Tech</h2>
         </div>
 
         <div class="grid stack__grid">
-          <div class="card card--big">
-            <h3 class="h3" data-i18n="stack_icons_title">Core icons</h3>
-            <div class="icons">
-              <span class="ico"><i class="devicon-cplusplus-plain" aria-hidden="true"></i><span>C++</span></span>
-              <span class="ico"><i class="devicon-csharp-plain" aria-hidden="true"></i><span>C#</span></span>
-              <span class="ico"><i class="devicon-python-plain" aria-hidden="true"></i><span>Python</span></span>
-              <span class="ico"><i class="devicon-fastapi-plain" aria-hidden="true"></i><span>FastAPI</span></span>
-              <span class="ico"><i class="devicon-javascript-plain" aria-hidden="true"></i><span>JS</span></span>
-              <span class="ico"><i class="devicon-typescript-plain" aria-hidden="true"></i><span>TS</span></span>
-              <span class="ico"><i class="devicon-react-original" aria-hidden="true"></i><span>React</span></span>
-              <span class="ico"><i class="devicon-nodejs-plain" aria-hidden="true"></i><span>Node</span></span>
-              <span class="ico"><i class="devicon-php-plain" aria-hidden="true"></i><span>PHP</span></span>
-              <span class="ico"><i class="devicon-mysql-plain" aria-hidden="true"></i><span>SQL</span></span>
-              <span class="ico"><i class="devicon-mongodb-plain" aria-hidden="true"></i><span>NoSQL</span></span>
-              <span class="ico"><i class="devicon-html5-plain" aria-hidden="true"></i><span>HTML</span></span>
-              <span class="ico"><i class="devicon-css3-plain" aria-hidden="true"></i><span>CSS</span></span>
+          <div class="card card--big stackgroups">
+            <div class="sg">
+              <h3 class="sg__k" data-i18n="sg_lang">Languages</h3>
+              <div class="icons">
+                <span class="ico"><i class="devicon-typescript-plain" aria-hidden="true"></i><span>TypeScript</span></span>
+                <span class="ico"><i class="devicon-python-plain" aria-hidden="true"></i><span>Python</span></span>
+                <span class="ico"><i class="devicon-javascript-plain" aria-hidden="true"></i><span>JavaScript</span></span>
+                <span class="ico"><i class="devicon-csharp-plain" aria-hidden="true"></i><span>C#</span></span>
+                <span class="ico"><i class="devicon-cplusplus-plain" aria-hidden="true"></i><span>C / C++</span></span>
+                <span class="ico"><i class="devicon-php-plain" aria-hidden="true"></i><span>PHP</span></span>
+                <span class="ico"><i class="devicon-azuresqldatabase-plain" aria-hidden="true"></i><span>SQL</span></span>
+              </div>
             </div>
 
+            <div class="sg">
+              <h3 class="sg__k" data-i18n="sg_back">Backend</h3>
+              <div class="icons">
+                <span class="ico"><i class="devicon-fastapi-plain" aria-hidden="true"></i><span>FastAPI</span></span>
+                <span class="ico"><i class="devicon-django-plain" aria-hidden="true"></i><span>Django / DRF</span></span>
+                <span class="ico"><i class="devicon-nodejs-plain" aria-hidden="true"></i><span>Node.js</span></span>
+                <span class="ico"><i class="devicon-fastify-plain" aria-hidden="true"></i><span>Fastify</span></span>
+                <span class="ico"><i class="devicon-prisma-original" aria-hidden="true"></i><span>Prisma</span></span>
+                <span class="ico"><span class="ico__glyph" aria-hidden="true">⇄</span><span>WebSocket</span></span>
+              </div>
+            </div>
+
+            <div class="sg">
+              <h3 class="sg__k" data-i18n="sg_front">Frontend</h3>
+              <div class="icons">
+                <span class="ico"><i class="devicon-react-original" aria-hidden="true"></i><span>React</span></span>
+                <span class="ico"><i class="devicon-nextjs-plain" aria-hidden="true"></i><span>Next.js</span></span>
+                <span class="ico"><i class="devicon-vitejs-plain" aria-hidden="true"></i><span>Vite</span></span>
+                <span class="ico"><i class="devicon-tailwindcss-original" aria-hidden="true"></i><span>Tailwind</span></span>
+                <span class="ico"><i class="devicon-html5-plain" aria-hidden="true"></i><span>HTML</span></span>
+                <span class="ico"><i class="devicon-css3-plain" aria-hidden="true"></i><span>CSS</span></span>
+              </div>
+            </div>
+
+            <div class="sg">
+              <h3 class="sg__k" data-i18n="sg_data">Data</h3>
+              <div class="icons">
+                <span class="ico"><i class="devicon-postgresql-plain" aria-hidden="true"></i><span>PostgreSQL</span></span>
+                <span class="ico"><i class="devicon-mongodb-plain" aria-hidden="true"></i><span>MongoDB</span></span>
+                <span class="ico"><i class="devicon-redis-plain" aria-hidden="true"></i><span>Redis</span></span>
+                <span class="ico"><i class="devicon-pandas-plain" aria-hidden="true"></i><span>pandas</span></span>
+                <span class="ico"><i class="devicon-apachespark-plain" aria-hidden="true"></i><span>Spark</span></span>
+                <span class="ico"><i class="devicon-jupyter-plain" aria-hidden="true"></i><span>Jupyter</span></span>
+              </div>
+            </div>
+
+            <div class="sg">
+              <h3 class="sg__k" data-i18n="sg_ops">Infra &amp; quality</h3>
+              <div class="icons">
+                <span class="ico"><i class="devicon-docker-plain" aria-hidden="true"></i><span>Docker</span></span>
+                <span class="ico"><i class="devicon-supabase-plain" aria-hidden="true"></i><span>Supabase</span></span>
+                <span class="ico"><i class="devicon-amazonwebservices-plain" aria-hidden="true"></i><span>AWS</span></span>
+                <span class="ico"><i class="devicon-githubactions-plain" aria-hidden="true"></i><span>GitHub Actions</span></span>
+                <span class="ico"><i class="devicon-playwright-plain" aria-hidden="true"></i><span>Playwright</span></span>
+                <span class="ico"><i class="devicon-git-plain" aria-hidden="true"></i><span>Git</span></span>
+              </div>
+            </div>
           </div>
 
           <figure class="waifu waifu--side" aria-hidden="true">
             <div class="waifu__frame">
               <img class="lazy" data-src="./assets/waifu-stack.webp" alt="" width="520" height="600" />
             </div>
-            <figcaption class="waifu__cap" data-i18n="waifu_stack_cap">
-              Section art slot — replace with any PNG/WebP.
-            </figcaption>
           </figure>
         </div>
       </div>
@@ -182,92 +303,244 @@
       data-bg0="#06060a" data-bg1="#120709"
       data-accent="#ff3b3b" data-accent2="#ff9f1a"
       aria-labelledby="projects-title">
-      <div class="projects__decor" aria-hidden="true">
-        <img class="lazy projects__side projects__side--left" data-src="./assets/waifu-projects-left.png" alt="" width="360" height="720" />
-        <img class="lazy projects__side projects__side--right" data-src="./assets/waifu-projects-right.png" alt="" width="360" height="720" />
-      </div>
       <div class="container">
-        <div class="section__head">
+        <div class="section__head proj__head">
+          <!-- Narrow screens: one girl points at the heading -->
+          <img class="lazy head-pointer" data-src="./assets/waifu-projects-right.webp" alt="" width="700" height="742" aria-hidden="true" />
           <div class="chipline">
             <span class="chipline__chip" data-i18n="proj_chip">Quest Log</span>
             <span class="chipline__dot"></span>
-            <span class="chipline__txt" data-i18n="proj_sub">Selected repos — click to open.</span>
+            <span class="chipline__txt" data-i18n="proj_sub">Hover a quest (or tap it) to see the details.</span>
           </div>
           <h2 class="h2 split" id="projects-title" data-i18n="proj_title">Projects</h2>
         </div>
 
-        <div class="grid projects__grid">
-          <a class="card card--link" href="https://github.com/Mrcocacola21/EventHub" target="_blank" rel="noopener noreferrer">
-            <div class="card__top">
-              <h3 class="h3" data-i18n="proj1_title">EventHub</h3>
-              <span class="tag" data-i18n="proj1_tag">Django / React</span>
-            </div>
-            <p class="p" data-i18n="proj1_desc">Event management and ticket booking platform with organizer dashboard, bookings, REST API, and modern frontend.</p>
-            <div class="card__btm">
-              <span class="mono" data-i18n="proj1_repo">github.com/Mrcocacola21/…</span>
-              <span class="arrow" aria-hidden="true">↗</span>
-            </div>
-          </a>
+        <div class="filters" role="group" aria-label="Filter projects">
+          <button class="filter is-on" type="button" data-filter="all" aria-pressed="true" data-i18n="f_all">All</button>
+          <button class="filter" type="button" data-filter="fullstack" aria-pressed="false" data-i18n="f_fullstack">Full-stack</button>
+          <button class="filter" type="button" data-filter="realtime" aria-pressed="false" data-i18n="f_realtime">Realtime &amp; games</button>
+          <button class="filter" type="button" data-filter="data" aria-pressed="false" data-i18n="f_data">Data &amp; algorithms</button>
+          <button class="filter" type="button" data-filter="backend" aria-pressed="false" data-i18n="f_backend">Backend</button>
+        </div>
 
-          <a class="card card--link" href="https://github.com/Mrcocacola21/FATE" target="_blank" rel="noopener noreferrer">
-            <div class="card__top">
-              <h3 class="h3" data-i18n="proj2_title">FATE</h3>
-              <span class="tag" data-i18n="proj2_tag">TypeScript</span>
+        <div class="tiles-wrap">
+          <!-- Wide screens: two girls stand beside the grid and point at the quests -->
+          <div class="pointers" id="pointers" aria-hidden="true">
+            <div class="pointer pointer--left">
+              <span class="bubble" data-i18n="bubble_left">Look at these! ✨</span>
+              <div class="pointer__body">
+                <img class="lazy" data-src="./assets/waifu-projects-left.webp" alt="" width="543" height="663" />
+              </div>
             </div>
-            <p class="p" data-i18n="proj2_desc">TypeScript monorepo: deterministic rules engine + authoritative Fastify/WebSocket server + Vite + React client.</p>
-            <div class="card__btm">
-              <span class="mono" data-i18n="proj2_repo">github.com/Mrcocacola21/…</span>
-              <span class="arrow" aria-hidden="true">↗</span>
+            <div class="pointer pointer--right">
+              <span class="bubble" data-i18n="bubble_right">Pick a quest!</span>
+              <div class="pointer__body">
+                <img class="lazy" data-src="./assets/waifu-projects-right.webp" alt="" width="700" height="742" />
+              </div>
             </div>
-          </a>
+          </div>
 
+          <div class="tiles" id="projectsGrid">
+          <article class="tile" data-cat="realtime fullstack" style="--hue:275" tabindex="0" data-href="https://github.com/Mrcocacola21/FATE">
+            <div class="tile__card">
+              <div class="tile__head">
+                <span class="tile__icon" aria-hidden="true"><img src="./assets/icons/fate.webp" alt="" width="144" height="144" loading="lazy" decoding="async" /></span>
+                <div class="tile__names">
+                  <h3 class="tile__title">FATE</h3>
+                  <p class="tile__tag" data-i18n="t_fate">Tactical board game</p>
+                </div>
+                <span class="tile__badge tile__badge--star" data-i18n="tag_flagship">★ Flagship</span>
+              </div>
+              <div class="tile__more">
+                <div class="tile__inner">
+                  <p class="tile__desc" data-i18n="d_fate">Deterministic turn-based game of heroes, dice and hidden intent. Shared rules engine, authoritative Fastify + WebSocket server, Prisma/PostgreSQL, React client, Playwright e2e and CI.</p>
+                  <ul class="techs"><li>TypeScript</li><li>Fastify</li><li>WebSocket</li><li>Prisma</li><li>React</li><li>Playwright</li></ul>
+                  <a class="tile__link" href="https://github.com/Mrcocacola21/FATE" target="_blank" rel="noopener noreferrer"><span data-i18n="open_repo">Open on GitHub</span> ↗</a>
+                </div>
+              </div>
+            </div>
+          </article>
+          <article class="tile" data-cat="fullstack backend" style="--hue:160" tabindex="0" data-href="https://github.com/Mrcocacola21/EventHub">
+            <div class="tile__card">
+              <div class="tile__head">
+                <span class="tile__icon" aria-hidden="true"><img src="./assets/icons/eventhub.webp" alt="" width="144" height="144" loading="lazy" decoding="async" /></span>
+                <div class="tile__names">
+                  <h3 class="tile__title">EventHub</h3>
+                  <p class="tile__tag" data-i18n="t_eventhub">Events &amp; tickets</p>
+                </div>
+                
+              </div>
+              <div class="tile__more">
+                <div class="tile__inner">
+                  <p class="tile__desc" data-i18n="d_eventhub">Django + DRF platform: JWT roles, atomic booking without overselling, QR/PDF tickets, tournaments, Celery + Redis and live WebSocket notifications.</p>
+                  <ul class="techs"><li>Django</li><li>DRF</li><li>React</li><li>Redis</li><li>Celery</li><li>Docker</li></ul>
+                  <a class="tile__link" href="https://github.com/Mrcocacola21/EventHub" target="_blank" rel="noopener noreferrer"><span data-i18n="open_repo">Open on GitHub</span> ↗</a>
+                </div>
+              </div>
+            </div>
+          </article>
+          <article class="tile" data-cat="realtime backend" style="--hue:200" tabindex="0" data-href="https://github.com/Mrcocacola21/cfa-fork">
+            <div class="tile__card">
+              <div class="tile__head">
+                <span class="tile__icon" aria-hidden="true"><img src="./assets/icons/cfa.webp" alt="" width="144" height="144" loading="lazy" decoding="async" /></span>
+                <div class="tile__names">
+                  <h3 class="tile__title">CFA Servers</h3>
+                  <p class="tile__tag" data-i18n="t_cfa">Community game servers</p>
+                </div>
+                <span class="tile__badge" data-i18n="tag_new">New</span>
+              </div>
+              <div class="tile__more">
+                <div class="tile__inner">
+                  <p class="tile__desc" data-i18n="d_cfa">Self-hosted lobby servers for Cardfight!! Area, so players cut off from the official server can play again: Python TCP + WebSocket server, Postgres accounts, Render hosting and a tiny C DLL that redirects the client.</p>
+                  <ul class="techs"><li>Python</li><li>TCP / WS</li><li>PostgreSQL</li><li>C</li></ul>
+                  <a class="tile__link" href="https://github.com/Mrcocacola21/cfa-fork" target="_blank" rel="noopener noreferrer"><span data-i18n="open_repo">Open on GitHub</span> ↗</a>
+                </div>
+              </div>
+            </div>
+          </article>
+          <article class="tile" data-cat="fullstack realtime" style="--hue:340" tabindex="0" data-href="https://github.com/Mrcocacola21/Web_Cardfight_Vanguard">
+            <div class="tile__card">
+              <div class="tile__head">
+                <span class="tile__icon" aria-hidden="true"><img src="./assets/icons/vg.webp" alt="" width="144" height="144" loading="lazy" decoding="async" /></span>
+                <div class="tile__names">
+                  <h3 class="tile__title">Vanguard Web</h3>
+                  <p class="tile__tag" data-i18n="t_vg">Card game platform</p>
+                </div>
+                
+              </div>
+              <div class="tile__more">
+                <div class="tile__inner">
+                  <p class="tile__desc" data-i18n="d_vg">Card catalog and content pipeline, deck builder with format validation, rules runtime with hidden information and persisted match rooms on Supabase + RLS.</p>
+                  <ul class="techs"><li>Next.js</li><li>TypeScript</li><li>Supabase</li><li>pnpm</li></ul>
+                  <a class="tile__link" href="https://github.com/Mrcocacola21/Web_Cardfight_Vanguard" target="_blank" rel="noopener noreferrer"><span data-i18n="open_repo">Open on GitHub</span> ↗</a>
+                </div>
+              </div>
+            </div>
+          </article>
+          <article class="tile" data-cat="realtime fullstack" style="--hue:30" tabindex="0" data-href="https://github.com/Mrcocacola21/Map_Veto_CS2">
+            <div class="tile__card">
+              <div class="tile__head">
+                <span class="tile__icon" aria-hidden="true"><img src="./assets/icons/veto.webp" alt="" width="144" height="144" loading="lazy" decoding="async" /></span>
+                <div class="tile__names">
+                  <h3 class="tile__title">CS2 Map Veto</h3>
+                  <p class="tile__tag" data-i18n="t_veto">Map veto for CS2</p>
+                </div>
+                <span class="tile__badge" data-i18n="tag_new">New</span>
+              </div>
+              <div class="tile__more">
+                <div class="tile__inner">
+                  <p class="tile__desc" data-i18n="d_veto">Password-protected lobbies, captain invites, observers, BO1/BO3 with side picks and live updates. Veto rules live in Postgres and are covered by pgTAP.</p>
+                  <ul class="techs"><li>TypeScript</li><li>Supabase Realtime</li><li>PL/pgSQL</li><li>pgTAP</li></ul>
+                  <a class="tile__link" href="https://github.com/Mrcocacola21/Map_Veto_CS2" target="_blank" rel="noopener noreferrer"><span data-i18n="open_repo">Open on GitHub</span> ↗</a>
+                </div>
+              </div>
+            </div>
+          </article>
+          <article class="tile" data-cat="backend" style="--hue:45" tabindex="0" data-href="https://github.com/Mrcocacola21/Hotel">
+            <div class="tile__card">
+              <div class="tile__head">
+                <span class="tile__icon" aria-hidden="true"><img src="./assets/icons/hotel.webp" alt="" width="144" height="144" loading="lazy" decoding="async" /></span>
+                <div class="tile__names">
+                  <h3 class="tile__title">Hotel Saga</h3>
+                  <p class="tile__tag" data-i18n="t_hotel">Microservices + Saga</p>
+                </div>
+                
+              </div>
+              <div class="tile__more">
+                <div class="tile__inner">
+                  <p class="tile__desc" data-i18n="d_hotel">Six FastAPI services with a database per service, Saga orchestration with compensation, idempotency, double-booking protection, Docker Compose and e2e tests.</p>
+                  <ul class="techs"><li>FastAPI</li><li>HTTPX</li><li>Saga</li><li>Docker</li></ul>
+                  <a class="tile__link" href="https://github.com/Mrcocacola21/Hotel" target="_blank" rel="noopener noreferrer"><span data-i18n="open_repo">Open on GitHub</span> ↗</a>
+                </div>
+              </div>
+            </div>
+          </article>
+          <article class="tile" data-cat="data" style="--hue:52" tabindex="0" data-href="https://github.com/Mrcocacola21/nyc-taxi-dwh-pipeline">
+            <div class="tile__card">
+              <div class="tile__head">
+                <span class="tile__icon" aria-hidden="true"><img src="./assets/icons/nyc.webp" alt="" width="144" height="144" loading="lazy" decoding="async" /></span>
+                <div class="tile__names">
+                  <h3 class="tile__title">NYC Taxi DWH</h3>
+                  <p class="tile__tag" data-i18n="t_nyc">DWH pipeline</p>
+                </div>
+                
+              </div>
+              <div class="tile__more">
+                <div class="tile__inner">
+                  <p class="tile__desc" data-i18n="d_nyc">Reproducible ELT for NYC Taxi data: Postgres + dbt + Great Expectations, quarantine layer, benchmarks and EXPLAIN analysis.</p>
+                  <ul class="techs"><li>PostgreSQL</li><li>dbt</li><li>Great Expectations</li><li>Python</li></ul>
+                  <a class="tile__link" href="https://github.com/Mrcocacola21/nyc-taxi-dwh-pipeline" target="_blank" rel="noopener noreferrer"><span data-i18n="open_repo">Open on GitHub</span> ↗</a>
+                </div>
+              </div>
+            </div>
+          </article>
+          <article class="tile" data-cat="data" style="--hue:190" tabindex="0" data-href="https://github.com/Mrcocacola21/parallel">
+            <div class="tile__card">
+              <div class="tile__head">
+                <span class="tile__icon" aria-hidden="true"><img src="./assets/icons/par.webp" alt="" width="144" height="144" loading="lazy" decoding="async" /></span>
+                <div class="tile__names">
+                  <h3 class="tile__title">Parallel Data</h3>
+                  <p class="tile__tag" data-i18n="t_par">Parallelism &amp; Spark</p>
+                </div>
+                
+              </div>
+              <div class="tile__more">
+                <div class="tile__inner">
+                  <p class="tile__desc" data-i18n="d_par">Measured study of Python parallelism: process pools, threads vs asyncio and the GIL, Spark DataFrame/RDD — with tests and reproducible reports.</p>
+                  <ul class="techs"><li>Python</li><li>asyncio</li><li>PySpark</li><li>Jupyter</li></ul>
+                  <a class="tile__link" href="https://github.com/Mrcocacola21/parallel" target="_blank" rel="noopener noreferrer"><span data-i18n="open_repo">Open on GitHub</span> ↗</a>
+                </div>
+              </div>
+            </div>
+          </article>
+          <article class="tile" data-cat="fullstack" style="--hue:0" tabindex="0" data-href="https://github.com/Mrcocacola21/ABSOLUTE_CINEMA">
+            <div class="tile__card">
+              <div class="tile__head">
+                <span class="tile__icon" aria-hidden="true"><img src="./assets/icons/cinema.webp" alt="" width="144" height="144" loading="lazy" decoding="async" /></span>
+                <div class="tile__names">
+                  <h3 class="tile__title">Cinema</h3>
+                  <p class="tile__tag" data-i18n="t_cinema">Cinema booking</p>
+                </div>
+                
+              </div>
+              <div class="tile__more">
+                <div class="tile__inner">
+                  <p class="tile__desc" data-i18n="d_cinema">Schedule and ticketing for a one-hall cinema with an admin panel: FastAPI backend, React frontend, MongoDB and Docker.</p>
+                  <ul class="techs"><li>FastAPI</li><li>React</li><li>MongoDB</li><li>Docker</li></ul>
+                  <a class="tile__link" href="https://github.com/Mrcocacola21/ABSOLUTE_CINEMA" target="_blank" rel="noopener noreferrer"><span data-i18n="open_repo">Open on GitHub</span> ↗</a>
+                </div>
+              </div>
+            </div>
+          </article>
+          <article class="tile" data-cat="data" style="--hue:300" tabindex="0" data-href="https://github.com/Mrcocacola21/Kursova_DO_CyberPunk">
+            <div class="tile__card">
+              <div class="tile__head">
+                <span class="tile__icon" aria-hidden="true"><img src="./assets/icons/opt.webp" alt="" width="144" height="144" loading="lazy" decoding="async" /></span>
+                <div class="tile__names">
+                  <h3 class="tile__title">Optimization Lab</h3>
+                  <p class="tile__tag" data-i18n="t_opt">Optimisation methods</p>
+                </div>
+                
+              </div>
+              <div class="tile__more">
+                <div class="tile__inner">
+                  <p class="tile__desc" data-i18n="d_opt">Cyberpunk desktop app: Cauchy, Fletcher–Reeves, Polak–Ribière, Newton, Nelder–Mead and Hooke–Jeeves with contour plots and convergence tables.</p>
+                  <ul class="techs"><li>Python</li><li>PyQt6</li><li>NumPy</li><li>Matplotlib</li></ul>
+                  <a class="tile__link" href="https://github.com/Mrcocacola21/Kursova_DO_CyberPunk" target="_blank" rel="noopener noreferrer"><span data-i18n="open_repo">Open on GitHub</span> ↗</a>
+                </div>
+              </div>
+            </div>
+          </article>
+          </div>
+        </div>
 
-          <a class="card card--link" href="https://github.com/Mrcocacola21/Web_Cardfight_Vanguard" target="_blank" rel="noopener noreferrer">
-            <div class="card__top">
-              <h3 class="h3" data-i18n="proj3_title">Web Cardfight Vanguard</h3>
-              <span class="tag" data-i18n="proj3_tag">Monorepo</span>
-            </div>
-            <p class="p" data-i18n="proj3_desc">Early-stage Cardfight!! Vanguard web client and companion platform with a Next.js app shell, shared packages, and Supabase-ready foundation.</p>
-            <div class="card__btm">
-              <span class="mono" data-i18n="proj3_repo">github.com/Mrcocacola21/Web_Cardfight_Vanguard</span>
-              <span class="arrow" aria-hidden="true">↗</span>
-            </div>
-          </a>
-
-          <a class="card card--link" href="https://github.com/Mrcocacola21/nyc-taxi-dwh-pipeline" target="_blank" rel="noopener noreferrer">
-            <div class="card__top">
-              <h3 class="h3" data-i18n="proj4_title">NYC Taxi DWH Pipeline</h3>
-              <span class="tag" data-i18n="proj4_tag">Data Eng</span>
-            </div>
-            <p class="p" data-i18n="proj4_desc">Reproducible ELT/DWH pipeline for NYC Taxi data: Postgres + dbt + Great Expectations, quarantine layer, benchmarks + EXPLAIN.</p>
-            <div class="card__btm">
-              <span class="mono" data-i18n="proj4_repo">github.com/Mrcocacola21/…</span>
-              <span class="arrow" aria-hidden="true">↗</span>
-            </div>
-          </a>
-
-
-          <a class="card card--link" href="https://github.com/Mrcocacola21/ABSOLUTE_CINEMA" target="_blank" rel="noopener noreferrer">
-            <div class="card__top">
-              <h3 class="h3" data-i18n="proj5_title">Cinema Showcase</h3>
-              <span class="tag" data-i18n="proj5_tag">Full Stack</span>
-            </div>
-            <p class="p" data-i18n="proj5_desc">Academic monorepo for a one-hall cinema schedule and ticketing system with FastAPI, React, MongoDB, and Docker.</p>
-            <div class="card__btm">
-              <span class="mono" data-i18n="proj5_repo">github.com/Mrcocacola21/…</span>
-              <span class="arrow" aria-hidden="true">↗</span>
-            </div>
-          </a>
-
-          <div class="card card--big">
-            <h3 class="h3" data-i18n="proj_card_extra_title">Want more?</h3>
-            <p class="p" data-i18n="proj_card_extra_desc">My GitHub has more experiments, labs, and side quests.</p>
-            <div class="row">
-              <a class="btn btn--ghost" href="https://github.com/Mrcocacola21?tab=repositories" target="_blank" rel="noopener noreferrer" data-i18n="btn_all_repos">
-                All repos
-              </a>
-              <a class="btn" href="#contact" data-i18n="btn_collab">Collab?</a>
-            </div>
+        <div class="more-line">
+          <!-- Small screens: the second girl points up at the quests -->
+          <img class="lazy foot-pointer" data-src="./assets/waifu-projects-left.webp" alt="" width="543" height="663" aria-hidden="true" />
+          <p class="more-line__txt" data-i18n="proj_card_extra_desc">40+ repos: labs, coursework, bots, experiments and side quests.</p>
+          <div class="row">
+            <a class="btn btn--ghost btn--sm" href="https://github.com/Mrcocacola21?tab=repositories" target="_blank" rel="noopener noreferrer" data-i18n="btn_all_repos">All repos</a>
+            <a class="btn btn--sm" href="#contact" data-i18n="btn_collab">Collab?</a>
           </div>
         </div>
       </div>
@@ -275,8 +548,8 @@
 
     <!-- LORE / ABOUT -->
     <section class="section" id="lore" data-theme
-      data-bg0="#06060a" data-bg1="#071214"
-      data-accent="#4b7bff" data-accent2="#4bffb0"
+      data-bg0="#06060a" data-bg1="#070b18"
+      data-accent="#4b7bff" data-accent2="#8fd8ff"
       aria-labelledby="lore-title">
       <div class="container grid lore__grid">
         <div class="card card--big">
@@ -287,20 +560,26 @@
           </div>
           <h2 class="h2 split" id="lore-title" data-i18n="lore_title">About me</h2>
           <p class="p" data-i18n="lore_p1">
-            I'm Maksym Zienienkov — a student focusing on data + software engineering.
+            I'm Maksym Zienienkov — a 4th-year student at NTU “KhPI”. I went through a university practice mentored by EPAM and then the EPAM Campus training program.
           </p>
           <p class="p" data-i18n="lore_p2">
-            I like turning messy problems into clean systems: automation, analytics, and tools with a solid UI.
+            I like turning messy problems into clean systems: authoritative servers, data pipelines, automation and tools with a solid UI.
           </p>
           <p class="p" data-i18n="lore_p3">
-            If it can be optimized, it probably will be. If it can be animated, it should stay smooth.
+            If it can be optimized, it probably will be. If it can be animated, it should stay smooth. If it can be tested — it already is.
+          </p>
+          <p class="p" data-i18n="lore_p4">
+            And I love gamifying products: quests, progress, achievements and small rewards turn a boring flow into something people want to come back to. This portfolio is a quest log for a reason 🎮
           </p>
 
           <div class="pillgrid">
             <span class="pill" data-i18n="pill_1">Performance-minded</span>
             <span class="pill" data-i18n="pill_2">Clean architecture</span>
             <span class="pill" data-i18n="pill_3">Data workflows</span>
-            <span class="pill" data-i18n="pill_4">UI/UX taste</span>
+            <span class="pill" data-i18n="pill_4">Tests &amp; CI</span>
+            <span class="pill" data-i18n="pill_5">UI/UX taste</span>
+            <span class="pill" data-i18n="pill_6">Team workflow</span>
+            <span class="pill pill--game" data-i18n="pill_7">🎮 Gamification</span>
           </div>
         </div>
 
@@ -308,15 +587,14 @@
           <div class="waifu__frame">
             <img class="lazy" data-src="./assets/waifu-lore.webp" alt="" width="520" height="620" />
           </div>
-          <figcaption class="waifu__cap" data-i18n="waifu_lore_cap">Another character slot. Replace anytime.</figcaption>
         </figure>
       </div>
     </section>
 
     <!-- CONTACT -->
     <section class="section" id="contact" data-theme
-      data-bg0="#06060a" data-bg1="#120a12"
-      data-accent="#ff4b9a" data-accent2="#ffe84b"
+      data-bg0="#06060a" data-bg1="#141008"
+      data-accent="#ffc83b" data-accent2="#ff6f91"
       aria-labelledby="contact-title">
       <div class="container">
         <div class="section__head">
@@ -373,7 +651,6 @@
             <div class="waifu__frame">
               <img class="lazy" data-src="./assets/waifu-contact.webp" alt="" width="520" height="640" />
             </div>
-            <figcaption class="waifu__cap" data-i18n="waifu_contact_cap"></figcaption>
           </figure>
         </div>
       </div>
@@ -381,18 +658,18 @@
 
     <footer class="footer">
       <div class="container footer__inner">
-        <div class="mono muted">© <span id="year"></span> Mrcocacola21</div>
+        <div class="mono muted">© <span id="year"></span> Mrcocacola21 • Maksym Zienienkov</div>
         <div class="footer__right">
-          <span class="mono muted" data-i18n="footer_made">Made for GitHub Pages • No build • CDN libs</span>
+          <span class="mono muted" data-i18n="footer_made">GitHub Pages • No build • Vanilla JS + GSAP</span>
         </div>
       </div>
     </footer>
   </main>
 
   <!-- Libraries (CDN only) -->
-  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/split-type@0.3.4/umd/index.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/split-type@0.3.4/umd/index.min.js"></script>
 
   <script defer src="./main.js"></script>
 </body>

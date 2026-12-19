@@ -1,301 +1,260 @@
 (() => {
+  'use strict';
+
   const root = document.documentElement;
   const $ = (sel, parent = document) => parent.querySelector(sel);
   const $$ = (sel, parent = document) => Array.from(parent.querySelectorAll(sel));
 
   // ===== Runtime flags =====
-  const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches ?? false;
-  const isDesktop = window.matchMedia?.('(min-width: 980px)')?.matches ?? false;
-  const saveData = !!(navigator.connection && navigator.connection.saveData);
-  const effectiveType = navigator.connection?.effectiveType || '';
-  const lowNet = /2g|slow-2g/.test(effectiveType);
+  const mq = (q) => window.matchMedia?.(q)?.matches ?? false;
+  const reduceMotion = mq('(prefers-reduced-motion: reduce)');
+  const isDesktop = mq('(min-width: 980px)');
+  const conn = navigator.connection;
+  const saveData = !!conn?.saveData;
+  const lowNet = /2g/.test(conn?.effectiveType || '');
 
-  // High FX: desktop + motion allowed + not saving data + not low network
-  let highFX = !reduceMotion && isDesktop && !saveData && !lowNet;
-
-  // Heuristic: if device is likely weak, start in medium mode
+  // Device capability: decides how heavy the effects may be (petal count, parallax, shine).
   const hc = navigator.hardwareConcurrency || 8;
-  const dm = navigator.deviceMemory || 8; // may be undefined in some browsers
-  if (hc <= 4 || dm <= 4) highFX = false;
-  // ===== FX mode toggle (High FX / Low FX) =====
-  // Low FX => no heavy motion effects. Keep gradient/theme.
-  const FX_KEY = 'fx_mode'; // 'high' | 'low'
-
-  const getSavedFX = () => {
-    try { return localStorage.getItem(FX_KEY); } catch { return null; }
-  };
-  const setSavedFX = (v) => {
-    try { localStorage.setItem(FX_KEY, v); } catch {}
-  };
-
-  const baselineHighFX = highFX; // capability based on device/network
-  const savedFx = getSavedFX();
-  let fxMode = (savedFx === 'low' || savedFx === 'high') ? savedFx : 'high';
-  if (reduceMotion) fxMode = 'low';
-
-  let fxEnabled = (fxMode === 'high') && !reduceMotion;
-
-  const applyFxClasses = () => {
-    root.classList.toggle('lowfx', !fxEnabled || !baselineHighFX);
-  };
-
-  const emitFxChange = () => {
-    window.dispatchEvent(new CustomEvent('fxchange', { detail: { fxMode, fxEnabled, highFX: baselineHighFX } }));
-  };
-
-  applyFxClasses();
-
-
+  const dm = navigator.deviceMemory || 8; // undefined in some browsers
+  let highFX = !reduceMotion && isDesktop && !saveData && !lowNet && hc > 4 && dm > 4;
 
   // ===== Tiny helpers =====
   const clamp = (n, a, b) => Math.max(a, Math.min(b, n));
-  const requestIdle = (fn, timeout = 250) => {
-    if (window.requestIdleCallback) return window.requestIdleCallback(fn);
-    return window.setTimeout(fn, timeout);
+  const requestIdle = (fn, timeout = 250) =>
+    window.requestIdleCallback ? window.requestIdleCallback(fn, { timeout }) : window.setTimeout(fn, timeout);
+  const scrollY = () => window.scrollY || root.scrollTop || 0;
+  const getAbsTop = (el) => el.getBoundingClientRect().top + scrollY();
+  const store = {
+    get: (k) => { try { return localStorage.getItem(k); } catch { return null; } },
+    set: (k, v) => { try { localStorage.setItem(k, v); } catch { /* private mode */ } }
   };
-  const getAbsTop = (el) => el.getBoundingClientRect().top + (window.scrollY || document.documentElement.scrollTop || 0);
+
+  // Fixed header height (it wraps to two rows on mobile), used for anchors and probes.
+  const topbar = $('.topbar');
+  const headerH = () => (topbar ? topbar.offsetHeight : 70);
+
+  // ===== FX mode (user toggle, persisted) =====
+  const FX_KEY = 'fx_mode'; // 'high' | 'low'
+  const savedFx = store.get(FX_KEY);
+  let fxMode = (savedFx === 'low' || savedFx === 'high') ? savedFx : 'high';
+  if (reduceMotion) fxMode = 'low';
+  let fxEnabled = fxMode === 'high';
+
+  const applyFxClasses = () => root.classList.toggle('lowfx', !fxEnabled || !highFX);
+  applyFxClasses();
 
   // ===== i18n =====
+  // English lives in the HTML itself (also the no-JS fallback); it is captured once at boot,
+  // so only strings that are not in the markup are listed here.
   const i18n = {
     en: {
-      fx_on: "High FX",
-      fx_off: "Low FX",
-      fx_switch_to_high: "Switch to High FX",
-      fx_switch_to_low: "Switch to Low FX",
-      skip: "Skip to content",
-      nav_top: "To top",
-      nav_stack: "Stack",
-      nav_projects: "Projects",
-      nav_lore: "Lore",
-      nav_contact: "Contact",
-      hero_kicker: "UA • Kyiv time • Desktop-first",
-      hero_title: "Mrcocacola21",
-      hero_sub: "Student • Data Software Engineering<br/>Building systems that feel like magic.",
-      btn_github: "Open GitHub",
-      btn_contact: "Message me",
-      stat_role_k: "Role",
-      stat_focus_k: "Focus",
-      stat_focus_v: "Data • Software • Automation",
-      stat_timezone_k: "Timezone",
-      hint_scroll: "Scroll ↓ for sections / anchors",
-      waifu_cap: "",
-      stack_chip: "Tech Arsenal",
-      stack_sub: "What I build with (and what I'm learning next).",
-      stack_title: "Tools & Tech",
-      stack_icons_title: "Core icons",
-      waifu_stack_cap: "",
-      proj_chip: "Quest Log",
-      proj_sub: "Selected repos — click to open.",
-      proj_title: "Projects",
-      proj1_title: "EventHub",
-      proj1_tag: "Django / React",
-      proj1_desc: "Event management and ticket booking platform with organizer dashboard, bookings, REST API, and modern frontend.",
-      proj1_repo: "github.com/Mrcocacola21/…",
-      proj2_title: "FATE",
-      proj2_tag: "TypeScript",
-      proj2_desc: "TypeScript monorepo: deterministic rules engine + authoritative Fastify/WebSocket server + Vite + React client.",
-      proj2_repo: "github.com/Mrcocacola21/…",
-      proj3_title: "Web Cardfight Vanguard",
-      proj3_tag: "Next.js",
-      proj3_desc: "Early-stage Cardfight!! Vanguard web client and companion platform with a Next.js app shell, shared packages, and Supabase-ready foundation.",
-      proj3_repo: "github.com/Mrcocacola21/…",
-      proj4_title: "NYC Taxi DWH Pipeline",
-      proj4_tag: "Data Eng",
-      proj4_desc: "Reproducible ELT/DWH pipeline for NYC Taxi data: Postgres + dbt + Great Expectations, quarantine layer, benchmarks + EXPLAIN.",
-      proj4_repo: "github.com/Mrcocacola21/…",
-      proj5_title: "Cinema Showcase",
-      proj5_tag: "Full Stack",
-      proj5_repo: "github.com/Mrcocacola21/…",
-      proj5_desc: "Academic monorepo for a one-hall cinema schedule and ticketing system with FastAPI, React, MongoDB, and Docker.",
-      proj_card_extra_title: "Want more?",
-      proj_card_extra_desc: "My GitHub has more experiments, labs, and side quests.",
-      btn_all_repos: "All repos",
-      btn_collab: "Collab?",
-      lore_chip: "Lore",
-      lore_sub: "Short, no water. Just the vibe.",
-      lore_title: "About me",
-      lore_p1: "I'm Maksym Zienienkov — a student focusing on data + software engineering.",
-      lore_p2: "I like turning messy problems into clean systems: automation, analytics, and tools with a solid UI.",
-      lore_p3: "If it can be optimized, it probably will be. If it can be animated, it should stay smooth.",
-      pill_1: "Performance-minded",
-      pill_2: "Clean architecture",
-      pill_3: "Data workflows",
-      pill_4: "UI/UX taste",
-      waifu_lore_cap: "",
-      contact_chip: "Summon Me",
-      contact_sub: "Fastest way: Telegram.",
-      contact_title: "Contact",
-      email_k: "Email",
-      copy_btn: "Copy",
-      btn_email: "Send email",
-      btn_top: "Back to top",
-      waifu_contact_cap: "",
-      footer_made: "Made for GitHub Pages • No build • CDN libs",
-      toast_copied: "Copied ✨",
-      toast_failed: "Copy failed"
+      fx_on: 'High FX',
+      fx_off: 'Low FX',
+      fx_switch_to_high: 'Switch to High FX',
+      fx_switch_to_low: 'Switch to Low FX',
+      toast_copied: 'Copied ✨',
+      toast_failed: 'Copy failed'
     },
     ua: {
-      fx_on: "High FX",
-      fx_off: "Low FX",
-      fx_switch_to_high: "Увімкнути High FX",
-      fx_switch_to_low: "Увімкнути Low FX",
-      skip: "Перейти до контенту",
-      nav_top: "Вгору",
-      nav_stack: "Стек",
-      nav_projects: "Проєкти",
-      nav_lore: "Лор",
-      nav_contact: "Контакти",
-      hero_kicker: "UA • Час Києва • Desktop-first",
-      hero_title: "Mrcocacola21",
-      hero_sub: "Студент • Data Software Engineering<br/>Будую системи, що працюють як магія.",
-      btn_github: "Відкрити GitHub",
-      btn_contact: "Написати мені",
-      stat_role_k: "Роль",
-      stat_focus_k: "Фокус",
-      stat_focus_v: "Дані • ПЗ • Автоматизація",
-      stat_timezone_k: "Часовий пояс",
-      hint_scroll: "Скроль ↓ до секцій / якорів",
-      waifu_cap: "",
-      stack_chip: "Арсенал",
-      stack_sub: "Чим я користуюсь (і що вчу далі).",
-      stack_title: "Технології",
-      stack_icons_title: "Основні іконки",
-      waifu_stack_cap: "",
-      proj_chip: "Журнал квестів",
-      proj_sub: "Вибрані репозиторії — натисни, щоб відкрити.",
-      proj_title: "Проєкти",
-      proj1_title: "EventHub",
-      proj1_tag: "Django / React",
-      proj1_desc: "Платформа для керування подіями та бронювання квитків з панеллю організатора, бронюваннями, REST API та сучасним фронтендом.",
-      proj1_repo: "github.com/Mrcocacola21/…",
-      proj2_title: "FATE",
-      proj2_tag: "TypeScript",
-      proj2_desc: "TypeScript монорепо: детермінований rules engine + авторитетний Fastify/WebSocket сервер + Vite + React клієнт.",
-      proj2_repo: "github.com/Mrcocacola21/…",
-      proj3_title: "Web Cardfight Vanguard",
-      proj3_tag: "Monorepo",
-      proj3_desc: "Монорепозиторій вебклієнта Cardfight!! Vanguard на Next.js із Supabase.",
-      proj3_repo: "github.com/Mrcocacola21/…",
-      proj4_title: "NYC Taxi DWH Pipeline",
-      proj4_tag: "Data Eng",
-      proj4_desc: "Відтворюваний ELT/DWH пайплайн для NYC Taxi: Postgres + dbt + Great Expectations, карантинний шар, бенчмарки + EXPLAIN.",
-      proj4_repo: "github.com/Mrcocacola21/…",
-      proj5_title: "Cinema Showcase",
-      proj5_tag: "Full Stack",
-      proj5_repo: "github.com/Mrcocacola21/…",
-      proj5_desc: "Навчальний монорепозиторій для розкладу сеансів та продажу квитків в однозальному кінотеатрі на FastAPI, React, MongoDB та Docker.",
-      proj_card_extra_title: "Хочеш більше?",
-      proj_card_extra_desc: "На GitHub ще багато лабораторних, експериментів і сайд-квестів.",
-      btn_all_repos: "Усі репо",
-      btn_collab: "Співпраця?",
-      lore_chip: "Лор",
-      lore_sub: "Коротко, без води. Тільки суть.",
-      lore_title: "Про мене",
-      lore_p1: "Я Максим Зєнєнков — студент, фокусуюсь на data + software engineering.",
-      lore_p2: "Люблю перетворювати хаос у системи: автоматизація, аналітика та інструменти з хорошим UI.",
-      lore_p3: "Якщо щось можна оптимізувати — значить буде. Якщо анімувати — то плавно.",
-      pill_1: "Про продуктивність",
-      pill_2: "Чиста архітектура",
-      pill_3: "Data-пайплайни",
-      pill_4: "Смак до UI/UX",
-      waifu_lore_cap: "",
-      contact_chip: "Викликати мене",
-      contact_sub: "Найшвидше: Telegram.",
-      contact_title: "Контакти",
-      email_k: "Пошта",
-      copy_btn: "Копіювати",
-      btn_email: "Надіслати лист",
-      btn_top: "На початок",
-      waifu_contact_cap: "",
-      footer_made: "Зроблено для GitHub Pages • Без збірки • CDN бібліотеки",
-      toast_copied: "Скопійовано ✨",
-      toast_failed: "Не вдалось скопіювати"
+      fx_on: 'High FX',
+      fx_off: 'Low FX',
+      fx_switch_to_high: 'Увімкнути High FX',
+      fx_switch_to_low: 'Увімкнути Low FX',
+      toast_copied: 'Скопійовано ✨',
+      toast_failed: 'Не вдалось скопіювати',
+
+      skip: 'Перейти до контенту',
+      nav_top: 'Головна',
+      nav_journey: 'Шлях',
+      nav_stack: 'Стек',
+      nav_projects: 'Проєкти',
+      nav_lore: 'Про мене',
+      nav_contact: 'Контакти',
+
+      hero_kicker: 'UA • Студент 4 курсу • Навчався з EPAM',
+      hero_title: 'Mrcocacola21',
+      hero_sub: 'Максим Зєнєнков — студент 4 курсу НТУ «ХПІ».<br/>Практика та кампусне навчання в EPAM. Будую системи, що працюють як магія.',
+      btn_projects: 'Дивитись проєкти',
+      btn_contact: 'Написати мені',
+      stat_role_k: 'Роль',
+      stat_role_v: 'Студент',
+      stat_focus_k: 'Фокус',
+      stat_focus_v: 'Дані • ПЗ • Автоматизація',
+      stat_timezone_k: 'Часовий пояс',
+      hint_scroll: 'Скроль ↓ — шлях, стек, квести',
+
+      journey_chip: 'Головний сюжет',
+      journey_sub: 'Як я сюди дійшов — університет, EPAM, власні проєкти.',
+      journey_title: 'Мій шлях',
+      step1_tag: 'Університет',
+      step1_title: 'НТУ «ХПІ»',
+      step1_desc: 'Зараз на 4 курсі. Алгоритми, ООП, бази даних, методи оптимізації, інформаційні системи, паралельні та розподілені обчислення — і купа курсових, що стали справжніми застосунками.',
+      step2_tag: 'EPAM • Практика',
+      step2_title: 'Університетська практика з EPAM',
+      step2_desc: 'Виробнича практика в університеті під менторством інженерів EPAM: Git, code review та продакшн-стандарти з першого дня.',
+      step3_tag: 'EPAM • Campus',
+      step3_title: 'Кампусне навчання EPAM',
+      step3_desc: 'Після практики продовжив у програмі EPAM Campus: глибший інженерний трек із практичними завданнями, основами хмари (AWS) та регулярним фідбеком від менторів.',
+      step4_tag: 'Зараз',
+      step4_title: 'Роблю власні проєкти',
+      step4_desc: 'Авторитетні ігрові сервери, full-stack платформи, мікросервіси та data-пайплайни — з тестами, CI та Docker. Відкритий до нових викликів.',
+
+      stack_chip: 'Арсенал',
+      stack_sub: 'Чим я реально користуюсь — кожен пункт є в репозиторіях нижче.',
+      stack_title: 'Технології',
+      sg_lang: 'Мови',
+      sg_back: 'Бекенд',
+      sg_front: 'Фронтенд',
+      sg_data: 'Дані',
+      sg_ops: 'Інфра та якість',
+
+      proj_chip: 'Журнал квестів',
+      proj_sub: 'Наведи на квест (або тапни), щоб побачити деталі.',
+      proj_title: 'Проєкти',
+      f_all: 'Усі',
+      f_fullstack: 'Full-stack',
+      f_realtime: 'Realtime та ігри',
+      f_data: 'Дані та алгоритми',
+      f_backend: 'Бекенд',
+      bubble_left: 'Глянь, що тут! ✨',
+      bubble_right: 'Обирай квест!',
+      tag_flagship: '★ Флагман',
+      tag_new: 'Новий',
+      open_repo: 'Відкрити на GitHub',
+      t_fate: 'Тактична настільна гра',
+      d_fate: 'Детермінована покрокова гра про героїв, кубики та приховані наміри. Спільний rules engine, авторитетний Fastify + WebSocket сервер, Prisma/PostgreSQL, React-клієнт, Playwright e2e та CI.',
+      t_eventhub: 'Події та квитки',
+      d_eventhub: 'Платформа на Django + DRF: JWT-ролі, атомарне бронювання без overselling, QR/PDF квитки, турніри, Celery + Redis та живі WebSocket-сповіщення.',
+      t_cfa: 'Ігрові сервери спільноти',
+      d_cfa: 'Власні лобі-сервери для Cardfight!! Area, щоб гравці, відрізані від офіційного сервера, знову могли грати: Python TCP + WebSocket сервер, акаунти в Postgres, хостинг на Render і маленька DLL на C, що перенаправляє клієнт.',
+      t_vg: 'Платформа карткової гри',
+      d_vg: 'Каталог карт і контент-пайплайн, конструктор колод з валідацією формату, rules runtime з прихованою інформацією та збережені кімнати матчів на Supabase + RLS.',
+      t_veto: 'Вибір карт для CS2',
+      d_veto: 'Лобі з паролем, інвайти капітанів, спостерігачі, BO1/BO3 з вибором сторін і живими оновленнями. Правила veto живуть у Postgres і покриті pgTAP.',
+      t_hotel: 'Мікросервіси + Saga',
+      d_hotel: 'Шість FastAPI-сервісів з окремою БД на кожен, Saga-оркестрація з компенсацією, ідемпотентність, захист від подвійного бронювання, Docker Compose та e2e тести.',
+      t_nyc: 'DWH-пайплайн',
+      d_nyc: 'Відтворюваний ELT для даних NYC Taxi: Postgres + dbt + Great Expectations, карантинний шар, бенчмарки та аналіз EXPLAIN.',
+      t_par: 'Паралелізм і Spark',
+      d_par: 'Дослідження паралелізму в Python із замірами: пули процесів, потоки vs asyncio і GIL, Spark DataFrame/RDD — з тестами та відтворюваними звітами.',
+      t_cinema: 'Бронювання в кіно',
+      d_cinema: 'Розклад сеансів і продаж квитків для однозального кінотеатру з адмінкою: FastAPI бекенд, React фронтенд, MongoDB та Docker.',
+      t_opt: 'Методи оптимізації',
+      d_opt: 'Десктопний застосунок у кіберпанк-стилі: методи Коші, Флетчера–Рівза, Полака–Ріб’єра, Ньютона, Нелдера–Міда та Хука–Дживса з контурними графіками й таблицями збіжності.',
+      proj_card_extra_desc: '40+ репозиторіїв: лабораторні, курсові, боти, експерименти та сайд-квести.',
+      btn_all_repos: 'Усі репо',
+      btn_collab: 'Співпраця?',
+
+      lore_chip: 'Лор',
+      lore_sub: 'Коротко, без води. Тільки суть.',
+      lore_title: 'Про мене',
+      lore_p1: 'Я Максим Зєнєнков — студент 4 курсу НТУ «ХПІ». Пройшов університетську практику під менторством EPAM, а потім кампусне навчання EPAM Campus.',
+      lore_p2: 'Люблю перетворювати хаос у чисті системи: авторитетні сервери, data-пайплайни, автоматизація та інструменти з хорошим UI.',
+      lore_p3: 'Якщо щось можна оптимізувати — значить буде. Якщо анімувати — то плавно. Якщо можна протестувати — вже протестовано.',
+      lore_p4: 'А ще я люблю гейміфікувати продукти: квести, прогрес, ачівки та маленькі нагороди перетворюють нудний флоу на щось, до чого хочеться повертатися. Не дарма це портфоліо — журнал квестів 🎮',
+      pill_1: 'Про продуктивність',
+      pill_2: 'Чиста архітектура',
+      pill_3: 'Data-пайплайни',
+      pill_4: 'Тести та CI',
+      pill_5: 'Смак до UI/UX',
+      pill_6: 'Командна робота',
+      pill_7: '🎮 Гейміфікація',
+
+      contact_chip: 'Викликати мене',
+      contact_sub: 'Найшвидше: Telegram.',
+      contact_title: 'Контакти',
+      email_k: 'Пошта',
+      copy_btn: 'Копіювати',
+      btn_email: 'Надіслати лист',
+      btn_top: 'На початок',
+      footer_made: 'GitHub Pages • Без збірки • Vanilla JS + GSAP'
     }
   };
+
+  // Capture English from the markup (before SplitType touches any element).
+  $$('[data-i18n]').forEach((el) => {
+    const key = el.dataset.i18n;
+    if (!(key in i18n.en)) i18n.en[key] = el.innerHTML.trim().replace(/\s+/g, ' ');
+  });
+
   const getDict = () => i18n[root.dataset.lang] || i18n.en;
+  const t = (key) => getDict()[key] ?? i18n.en[key] ?? key;
 
   function applyLang(lang) {
     root.dataset.lang = lang;
     root.lang = lang === 'ua' ? 'uk' : 'en';
-    const dict = getDict();
-    $$('[data-i18n]').forEach(el => {
-      const key = el.dataset.i18n;
-      const val = dict[key];
-      if (val == null) return;
-      if (/[<>]/.test(val)) el.innerHTML = val;
+    $$('[data-i18n]').forEach((el) => {
+      const val = t(el.dataset.i18n);
+      if (/[<>&]/.test(val)) el.innerHTML = val;
       else el.textContent = val;
     });
-    $('#langLabel').textContent = lang.toUpperCase();
-
-    const nextLang = (lang === 'en') ? 'ua' : 'en';
-    const mutedEl = $('#nextlang');
-    if (mutedEl) mutedEl.textContent = nextLang.toUpperCase();
-
-    try { localStorage.setItem('lang', lang); } catch {}
+    const label = $('#langLabel');
+    const next = $('#nextlang');
+    if (label) label.textContent = lang.toUpperCase();
+    if (next) next.textContent = (lang === 'en' ? 'ua' : 'en').toUpperCase();
+    store.set('lang', lang);
   }
 
   const initialLang = (() => {
-    try {
-      const saved = localStorage.getItem('lang');
-      if (saved === 'ua' || saved === 'en') return saved;
-    } catch {}
-    const nav = (navigator.language || '').toLowerCase();
-    return nav.startsWith('uk') ? 'ua' : 'en';
+    const saved = store.get('lang');
+    if (saved === 'ua' || saved === 'en') return saved;
+    return /^(uk|ru)/i.test(navigator.language || '') ? 'ua' : 'en';
   })();
-
   applyLang(initialLang);
-  $('#langBtn')?.addEventListener('click', () => {
-    const next = root.dataset.lang === 'en' ? 'ua' : 'en';
-    applyLang(next);
-    updateFxUI();
-  }, { passive: true });
 
-  /* ===================== FX BUTTON ===================== */
+  $('#langBtn')?.addEventListener('click', () => {
+    applyLang(root.dataset.lang === 'en' ? 'ua' : 'en');
+    updateFxUI();
+  });
+
+  // ===== FX button =====
   const fxBtn = $('#fxBtn');
   const fxLabel = $('#fxLabel');
 
-  const updateFxUI = () => {
-    if (!fxLabel) return;
-    const dict = getDict();
-    fxLabel.textContent = fxEnabled ? dict.fx_on : dict.fx_off;
-    fxBtn?.setAttribute('aria-pressed', fxEnabled ? 'true' : 'false');
-    fxBtn?.setAttribute('aria-label', fxEnabled ? dict.fx_switch_to_low : dict.fx_switch_to_high);
-  };
-
+  function updateFxUI() {
+    if (fxLabel) fxLabel.textContent = fxEnabled ? t('fx_on') : t('fx_off');
+    fxBtn?.setAttribute('aria-pressed', String(fxEnabled));
+    fxBtn?.setAttribute('aria-label', fxEnabled ? t('fx_switch_to_low') : t('fx_switch_to_high'));
+  }
   updateFxUI();
 
   fxBtn?.addEventListener('click', () => {
-    fxMode = (fxMode === 'high') ? 'low' : 'high';
+    fxMode = fxMode === 'high' ? 'low' : 'high';
     if (reduceMotion) fxMode = 'low';
-    fxEnabled = (fxMode === 'high') && !reduceMotion;
-
-    setSavedFX(fxMode);
+    fxEnabled = fxMode === 'high';
+    store.set(FX_KEY, fxMode);
     applyFxClasses();
     updateFxUI();
-
     applyFxRuntime();
-    emitFxChange();
-  }, { passive: true });
+    window.dispatchEvent(new CustomEvent('fxchange', { detail: { fxEnabled } }));
+  });
 
-
-  // ===== Lazy images (fast-scroll safe) =====
+  // ===== Lazy images (fast-scroll safe, with optional fallback) =====
   function lazyLoadImages() {
     const imgs = $$('img[data-src]');
     if (!imgs.length) return;
 
-    const load = async (img) => {
-      const src = img.dataset.src;
-      if (!src) return;
-      img.removeAttribute('data-src');
-      img.src = src;
-      try { if (img.decode) await img.decode(); } catch {}
+    const reveal = async (img) => {
+      try { if (img.decode) await img.decode(); } catch { /* decode is best-effort */ }
       img.classList.add('is-loaded');
     };
 
-    if (!('IntersectionObserver' in window)) {
-      imgs.forEach(img => load(img));
-      return;
-    }
+    const load = (img) => {
+      const src = img.dataset.src;
+      if (!src) return;
+      img.removeAttribute('data-src');
+      img.addEventListener('error', () => {
+        const fb = img.dataset.fallback;
+        if (!fb) return;
+        img.removeAttribute('data-fallback');
+        img.src = fb;
+        reveal(img);
+      });
+      img.src = src;
+      reveal(img);
+    };
+
+    if (!('IntersectionObserver' in window)) { imgs.forEach(load); return; }
 
     const io = new IntersectionObserver((entries) => {
       for (const e of entries) {
@@ -304,541 +263,475 @@
         load(e.target);
       }
     }, { rootMargin: '1800px 0px', threshold: 0.01 });
+    imgs.forEach((img) => io.observe(img));
 
-    imgs.forEach(img => io.observe(img));
-
-    // Idle preload: helps when user scrolls very fast on first load
-    requestIdle(() => {
-      imgs.slice(0, 6).forEach(img => img.dataset.src && load(img));
-    }, 220);
+    // Idle preload: helps when the user scrolls very fast on first load
+    requestIdle(() => imgs.slice(0, 6).forEach(load), 220);
   }
   lazyLoadImages();
 
-  // ===== Progress bar (rAF-throttled) =====
+  // ===== Progress bar =====
   const progressBar = $('#progressBar');
-  let scrollScheduled = false;
-
+  let progressQueued = false;
   const updateProgress = () => {
-    scrollScheduled = false;
+    progressQueued = false;
     if (!progressBar) return;
-    const h = document.documentElement;
-    const max = Math.max(1, h.scrollHeight - h.clientHeight);
-    const p = (h.scrollTop / max) * 100;
-    progressBar.style.width = p.toFixed(2) + '%';
+    const max = Math.max(1, root.scrollHeight - root.clientHeight);
+    progressBar.style.transform = `scaleX(${clamp(scrollY() / max, 0, 1).toFixed(4)})`;
   };
-
   document.addEventListener('scroll', () => {
-    if (scrollScheduled) return;
-    scrollScheduled = true;
+    if (progressQueued) return;
+    progressQueued = true;
     requestAnimationFrame(updateProgress);
   }, { passive: true });
   updateProgress();
 
-  // ===== Copy email =====
+  // ===== Toast + copy email =====
   const toast = (() => {
     const el = document.createElement('div');
     el.className = 'toast';
     el.setAttribute('role', 'status');
     el.setAttribute('aria-live', 'polite');
     document.body.appendChild(el);
-
-    let t = null;
+    let timer = null;
     return (msg) => {
       el.textContent = msg;
       el.classList.add('is-on');
-      clearTimeout(t);
-      t = setTimeout(() => el.classList.remove('is-on'), 1400);
+      clearTimeout(timer);
+      timer = setTimeout(() => el.classList.remove('is-on'), 1400);
     };
   })();
 
   $('#copyEmail')?.addEventListener('click', async (e) => {
-    const btn = e.currentTarget;
-    const email = btn?.dataset?.copy;
+    const email = e.currentTarget?.dataset?.copy;
     if (!email) return;
-    const dict = getDict();
     try {
       await navigator.clipboard.writeText(email);
-      toast(dict.toast_copied);
+      toast(t('toast_copied'));
     } catch {
-      try {
-        const ta = document.createElement('textarea');
-        ta.value = email;
-        ta.style.position = 'fixed';
-        ta.style.left = '-9999px';
-        document.body.appendChild(ta);
-        ta.select();
-        document.execCommand('copy');
-        document.body.removeChild(ta);
-        toast(dict.toast_copied);
-      } catch {
-        toast(dict.toast_failed);
-      }
+      toast(t('toast_failed'));
     }
   });
 
-  // ===== Smooth theme blending (scroll-scrub, very smooth) =====
+  // ===== Scroll-scrubbed theme blending between sections =====
   function initThemeBlend() {
     const themed = $$('[data-theme]');
     if (!themed.length) return;
 
-    // Parse hex like #aabbcc
     const hexToRgb = (hex) => {
-      if (!hex) return [0, 0, 0];
-      let h = String(hex).trim().replace('#', '');
-      if (h.length === 3) h = h.split('').map(c => c + c).join('');
+      let h = String(hex || '').trim().replace('#', '');
+      if (h.length === 3) h = h.split('').map((c) => c + c).join('');
       const n = parseInt(h, 16);
-      if (!Number.isFinite(n)) return [0, 0, 0];
-      return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+      return Number.isFinite(n) ? [(n >> 16) & 255, (n >> 8) & 255, n & 255] : [0, 0, 0];
     };
-    const mixRgb = (a, b, t) => [
-      Math.round(a[0] + (b[0] - a[0]) * t),
-      Math.round(a[1] + (b[1] - a[1]) * t),
-      Math.round(a[2] + (b[2] - a[2]) * t)
-    ];
-    const rgbStr = (c) => `rgb(${c[0]} ${c[1]} ${c[2]})`;
+    const mix = (a, b, k) => `rgb(${a.map((v, i) => Math.round(v + (b[i] - v) * k)).join(' ')})`;
 
-    // Keyframes
     let frames = [];
     const recalc = () => {
       frames = themed.map((s) => ({
-        el: s,
         top: getAbsTop(s),
-        bg0: s.dataset.bg0,
-        bg1: s.dataset.bg1,
-        accent: s.dataset.accent,
-        accent2: s.dataset.accent2,
-        // pre-parse for speed
-        _bg0: hexToRgb(s.dataset.bg0),
-        _bg1: hexToRgb(s.dataset.bg1),
-        _ac1: hexToRgb(s.dataset.accent),
-        _ac2: hexToRgb(s.dataset.accent2),
+        c: ['bg0', 'bg1', 'accent', 'accent2'].map((k) => hexToRgb(s.dataset[k]))
       })).sort((a, b) => a.top - b.top);
     };
     recalc();
 
-    const themeColor = document.querySelector('meta[name="theme-color"]');
-
+    const themeColor = $('meta[name="theme-color"]');
+    const VARS = ['--bg0', '--bg1', '--accent', '--accent2'];
     let lastKey = '';
     let lastEmit = 0;
 
-    const setVars = (bg0, bg1, accent, accent2) => {
-      // Avoid re-setting if identical (saves style recalcs)
-      const key = bg0 + '|' + bg1 + '|' + accent + '|' + accent2;
+    const setVars = (vals) => {
+      const key = vals.join('|');
       if (key === lastKey) return;
       lastKey = key;
-
-      root.style.setProperty('--bg0', bg0);
-      root.style.setProperty('--bg1', bg1);
-      root.style.setProperty('--accent', accent);
-      root.style.setProperty('--accent2', accent2);
-
-      // Throttle themechange for petals gradient rebuild
+      VARS.forEach((v, i) => root.style.setProperty(v, vals[i]));
+      themeColor?.setAttribute('content', vals[0]);
       const now = performance.now();
       if (now - lastEmit > 140) {
         lastEmit = now;
         window.dispatchEvent(new CustomEvent('themechange'));
       }
-
-      // Keep browser UI theme color close (no need each frame but cheap)
-      if (themeColor) themeColor.setAttribute('content', bg0);
     };
+    const solid = (f) => setVars(f.c.map((c) => mix(c, c, 0)));
 
-    const headerOffset = 86;
-    const probeFrac = 0.28; // point inside viewport for stable blending
-
-    let scheduled = false;
-
+    let queued = false;
     const update = () => {
-      scheduled = false;
+      queued = false;
       if (!frames.length) return;
+      const y = scrollY();
+      const probe = y + headerH() + window.innerHeight * 0.28;
+      const atBottom = y >= root.scrollHeight - root.clientHeight - 2;
 
-      const doc = document.documentElement;
-      const y = (window.scrollY || doc.scrollTop || 0);
-      const vh = window.innerHeight || doc.clientHeight || 1;
-      const probe = y + headerOffset + (vh * probeFrac);
+      if (atBottom) return solid(frames[frames.length - 1]);
+      if (probe <= frames[0].top) return solid(frames[0]);
 
-      // Reduced motion: snap to the nearest active section (no blending)
-      if (reduceMotion) {
-        // bottom -> last
-        const maxY = Math.max(0, doc.scrollHeight - doc.clientHeight);
-        if (y >= maxY - 2) {
-          const last = frames[frames.length - 1];
-          setVars(last.bg0, last.bg1, last.accent, last.accent2);
-          return;
-        }
-        let i = 0;
-        while (i + 1 < frames.length && frames[i + 1].top <= probe) i++;
-        const cur = frames[i];
-        setVars(cur.bg0, cur.bg1, cur.accent, cur.accent2);
-        return;
-      }
-
-      // Clamp to ends
-      if (probe <= frames[0].top) {
-        const f = frames[0];
-        setVars(f.bg0, f.bg1, f.accent, f.accent2);
-        return;
-      }
-
-      const maxY = Math.max(0, doc.scrollHeight - doc.clientHeight);
-      if (y >= maxY - 2) {
-        const last = frames[frames.length - 1];
-        setVars(last.bg0, last.bg1, last.accent, last.accent2);
-        return;
-      }
-
-      // Find segment [i, i+1]
       let i = 0;
       while (i + 1 < frames.length && frames[i + 1].top <= probe) i++;
+      if (reduceMotion || i === frames.length - 1) return solid(frames[i]);
 
       const a = frames[i];
-      const b = frames[Math.min(i + 1, frames.length - 1)];
-
-      const span = Math.max(1, b.top - a.top);
-      const t = clamp((probe - a.top) / span, 0, 1);
-
-      // Mix and set as rgb(...) for smooth continuous updates
-      const bg0 = rgbStr(mixRgb(a._bg0, b._bg0, t));
-      const bg1 = rgbStr(mixRgb(a._bg1, b._bg1, t));
-      const ac1 = rgbStr(mixRgb(a._ac1, b._ac1, t));
-      const ac2 = rgbStr(mixRgb(a._ac2, b._ac2, t));
-      setVars(bg0, bg1, ac1, ac2);
+      const b = frames[i + 1];
+      // Hold each section's own colours and blend only on the approach to the next one,
+      // so neighbouring sections never read as the same muddy mid-tone
+      const zone = Math.min(window.innerHeight * 0.55, (b.top - a.top) * 0.5);
+      const t = clamp((probe - (b.top - zone)) / Math.max(1, zone), 0, 1);
+      const k = t * t * (3 - 2 * t);
+      setVars(a.c.map((c, j) => mix(c, b.c[j], k)));
     };
-
     const schedule = () => {
-      if (scheduled) return;
-      scheduled = true;
+      if (queued) return;
+      queued = true;
       requestAnimationFrame(update);
     };
 
     window.addEventListener('scroll', schedule, { passive: true });
     window.addEventListener('resize', () => { recalc(); schedule(); }, { passive: true });
-
-    // Recalc after layout settles (images/fonts)
+    window.addEventListener('layoutchange', () => { recalc(); schedule(); });
     requestIdle(() => { recalc(); schedule(); }, 260);
-
-    // Initial apply
     schedule();
   }
   initThemeBlend();
 
-  const scrollToTarget = (target, { top = false, offset = -70 } = {}) => {
-    if (top) {
-      window.scrollTo({ top: 0, behavior: 'auto' });
-      return;
-    }
-
-    if (!target) return;
-
-    const topY = Math.max(0, getAbsTop(target) + offset);
-    window.scrollTo({ top: topY, behavior: 'auto' });
-  };
-
-  // Anchor handler with instant scrolling and header offset.
+  // ===== Anchors: instant scroll with header offset =====
   document.addEventListener('click', (e) => {
     const a = e.target.closest('a[href^="#"]');
     if (!a) return;
-
     const id = a.getAttribute('href');
-    if (!id) return;
 
-    // Always handle "to top" reliably
     if (id === '#top' || id === '#') {
       e.preventDefault();
-      scrollToTarget(null, { top: true });
+      window.scrollTo({ top: 0, behavior: 'auto' });
       return;
     }
 
     const target = document.querySelector(id);
     if (!target) return;
-
-    if (a.classList.contains('skip')) {
-      e.preventDefault();
-      target.focus({ preventScroll: true });
-      scrollToTarget(target, { offset: 0 });
-      return;
-    }
-
     e.preventDefault();
-    scrollToTarget(target);
+
+    const isSkip = a.classList.contains('skip');
+    if (isSkip) target.focus({ preventScroll: true });
+    const offset = isSkip ? 0 : headerH() - 12;
+    window.scrollTo({ top: Math.max(0, getAbsTop(target) - offset), behavior: 'auto' });
   });
 
+  // ===== Project tiles: hover (mouse) / tap (touch) to expand =====
+  const canHover = mq('(hover: hover) and (pointer: fine)');
+  const tiles = $$('#projectsGrid .tile');
 
-// ===== Animations (batched) =====
-// ===== FX runtime controls (no disappearing / no leaks) =====
-  let animationsBooted = false;
-  let splitBooted = false;
-  let shineTweens = [];
+  function initTiles() {
+    if (!tiles.length) return;
+    const grid = $('#projectsGrid');
 
-  function setStaticVisibleState() {
-    // Make sure everything is visible and not stuck at opacity 0 / translated.
-    if (window.gsap) {
-      try { gsap.killTweensOf(['.section', '.card', '.waifu__frame']); } catch {}
-      try {
-        gsap.set('.section', { clearProps: 'opacity,visibility,transform', opacity: 1, visibility: 'visible', y: 0 });
-        gsap.set('.card', { clearProps: 'opacity,visibility,transform', opacity: 1, visibility: 'visible', y: 0 });
-        gsap.set('.waifu__frame', { clearProps: 'transform', y: 0 });
-      } catch {}
-    } else {
-      $$('.section, .card').forEach((el) => {
-        el.style.opacity = '';
-        el.style.visibility = '';
-        el.style.transform = '';
+    // An expanded tile is wider than its cell: open it towards the side that has room
+    const placeTile = (tile) => {
+      const g = grid.getBoundingClientRect();
+      const r = tile.getBoundingClientRect();
+      tile.classList.toggle('opens-left', r.left + 330 > g.right + 1);
+    };
+
+    const closeAll = (except) => tiles.forEach((t) => {
+      if (t !== except) { t.classList.remove('is-open'); t.setAttribute('aria-expanded', 'false'); }
+    });
+
+    const toggle = (tile) => {
+      const open = !tile.classList.contains('is-open');
+      closeAll(tile);
+      placeTile(tile);
+      tile.classList.toggle('is-open', open);
+      tile.setAttribute('aria-expanded', String(open));
+      window.dispatchEvent(new Event('layoutchange'));
+    };
+
+    // Neighbours shy away from the opened tile. Only the cards move: the grid cells
+    // (the hover targets) stay put, so nothing slides out from under the cursor.
+    const PUSH = 10;
+    const push = (src) => {
+      if (!canHover || reduceMotion || root.classList.contains('lowfx')) return;
+      const s = src.getBoundingClientRect();
+      const sx = s.left + s.width / 2;
+      const sy = s.top + s.height / 2;
+      const reach = s.width * 2.3;
+      tiles.forEach((t) => {
+        if (t === src || t.hidden) return unpush(t);
+        const r = t.getBoundingClientRect();
+        let dx = r.left + r.width / 2 - sx;
+        let dy = (r.top + r.height / 2 - sy) * 1.6; // rows sit closer than columns
+        const d = Math.hypot(dx, dy) || 1;
+        const k = Math.max(0, 1 - d / reach);
+        if (!k) return unpush(t);
+        dx /= d; dy /= d;
+        t.style.setProperty('--px', `${(dx * PUSH * k).toFixed(1)}px`);
+        t.style.setProperty('--py', `${(dy * PUSH * 0.7 * k).toFixed(1)}px`);
+        t.style.setProperty('--ps', (1 - 0.045 * k).toFixed(3));
       });
-      $$('.waifu__frame').forEach((el) => { el.style.transform = ''; });
+    };
+    const unpush = (t) => ['--px', '--py', '--ps'].forEach((v) => t.style.removeProperty(v));
+    grid.addEventListener('mouseleave', () => tiles.forEach(unpush));
+    window.addEventListener('fxchange', () => tiles.forEach(unpush));
+
+    tiles.forEach((tile) => {
+      tile.setAttribute('role', 'button');
+      tile.setAttribute('aria-expanded', 'false');
+      tile.addEventListener('mouseenter', () => { placeTile(tile); push(tile); });
+      tile.addEventListener('focusin', () => { placeTile(tile); push(tile); });
+
+      tile.addEventListener('click', (e) => {
+        if (e.target.closest('a')) return; // the GitHub link handles itself
+        if (canHover) {
+          // Mouse: details are already visible on hover, so a click opens the repo
+          window.open(tile.dataset.href, '_blank', 'noopener');
+        } else {
+          toggle(tile);
+        }
+      });
+
+      tile.addEventListener('keydown', (e) => {
+        if (e.target !== tile || (e.key !== 'Enter' && e.key !== ' ')) return;
+        e.preventDefault();
+        toggle(tile);
+      });
+    });
+
+    // Tap outside closes the open tile
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('.tile')) closeAll();
+    });
+    window.addEventListener('resize', () => tiles.forEach(placeTile), { passive: true });
+  }
+  initTiles();
+
+  // ===== Project filters =====
+  function initFilters() {
+    const buttons = $$('.filter');
+    if (!buttons.length || !tiles.length) return;
+
+    buttons.forEach((btn) => btn.addEventListener('click', () => {
+      const f = btn.dataset.filter;
+      buttons.forEach((b) => {
+        const on = b === btn;
+        b.classList.toggle('is-on', on);
+        b.setAttribute('aria-pressed', String(on));
+      });
+
+      const shown = tiles.filter((tile) => {
+        const visible = f === 'all' || (tile.dataset.cat || '').split(/\s+/).includes(f);
+        tile.hidden = !visible;
+        tile.classList.remove('is-open');
+        return visible;
+      });
+
+      if (window.gsap && fxEnabled && !reduceMotion) {
+        gsap.fromTo(shown, { opacity: 0, scale: 0.94 }, {
+          opacity: 1, scale: 1, duration: 0.35, ease: 'back.out(1.6)', stagger: 0.03, overwrite: true, clearProps: 'transform'
+        });
+      }
+
+      window.ScrollTrigger?.refresh();
+      window.dispatchEvent(new Event('layoutchange'));
+    }));
+  }
+  initFilters();
+
+  // ===== Pointing girls beside the tile grid =====
+  function initPointers() {
+    const layer = $('#pointers');
+    if (!layer) return;
+
+    // Slide in while the grid is on screen, slide out when it leaves
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(([e]) => layer.classList.toggle('is-in', e.isIntersecting), {
+        rootMargin: '-10% 0px -10% 0px'
+      }).observe(layer.parentElement);
+    } else {
+      layer.classList.add('is-in');
     }
   }
+  initPointers();
+
+  // ===== Animations (GSAP, built once, then enabled / disabled with FX) =====
+  let animationsBooted = false;
+  let shineTweens = [];
 
   function killShine() {
-    if (!window.gsap) return;
-    try { shineTweens.forEach((t) => t?.kill?.()); } catch {}
+    shineTweens.forEach((tw) => tw?.kill?.());
     shineTweens = [];
-    try { gsap.killTweensOf('.btn .btn__shine'); } catch {}
   }
 
   function syncShine() {
+    killShine();
+    if (!window.gsap || !fxEnabled || !highFX) return;
+    shineTweens = gsap.utils.toArray('.btn .btn__shine').map((s) =>
+      gsap.to(s, { xPercent: 55, duration: 2.6, ease: 'power2.inOut', repeat: -1, yoyo: true })
+    );
+  }
+
+  function setStaticVisibleState() {
     if (!window.gsap) return;
-    killShine();
-    if (!fxEnabled || !highFX) return;
-
-    try {
-      shineTweens = gsap.utils.toArray('.btn .btn__shine').map((s) =>
-        gsap.to(s, { xPercent: 55, duration: 2.6, ease: 'power2.inOut', repeat: -1, yoyo: true })
-      );
-    } catch {
-      shineTweens = [];
-    }
+    gsap.killTweensOf(['.section', '.card', '.waifu__frame']);
+    gsap.set(['.section', '.card'], { clearProps: 'opacity,visibility,transform' });
+    gsap.set('.waifu__frame', { clearProps: 'transform' });
   }
 
-  function disableAnimations() {
-    killShine();
-    if (window.ScrollTrigger) {
-      try { ScrollTrigger.getAll().forEach((t) => t.disable(false)); } catch {}
-      try { ScrollTrigger.update(); } catch {}
-    }
-    setStaticVisibleState();
-  }
+  function initAnimations() {
+    if (animationsBooted || reduceMotion || !fxEnabled || !window.gsap) return;
+    animationsBooted = true;
 
-  function enableAnimations() {
-    // Build once, then just enable/refresh
-    initAnimations();
-
-    if (window.ScrollTrigger) {
-      try { ScrollTrigger.getAll().forEach((t) => t.enable(false)); } catch {}
-      try { ScrollTrigger.refresh(true); } catch {}
+    if (window.SplitType) {
+      try { $$('.split').forEach((el) => new SplitType(el, { types: 'words' })); } catch { /* optional */ }
     }
-    syncShine();
+    if (window.ScrollTrigger) gsap.registerPlugin(ScrollTrigger);
+
+    gsap.utils.toArray('.section').forEach((sec) => {
+      gsap.from(sec, {
+        opacity: 0, y: 18, duration: 0.8, ease: 'power3.out',
+        scrollTrigger: { trigger: sec, start: 'top 80%', toggleActions: 'play none none reverse' }
+      });
+    });
+
+    if (window.ScrollTrigger?.batch) {
+      ScrollTrigger.batch('.card', {
+        start: 'top 88%',
+        onEnter: (batch) => gsap.fromTo(batch, { opacity: 0, y: 14 }, {
+          opacity: 1, y: 0, duration: 0.6, ease: 'power3.out', stagger: 0.06, overwrite: true
+        }),
+        onLeaveBack: (batch) => gsap.to(batch, {
+          opacity: 0, y: 14, duration: 0.35, ease: 'power2.out', stagger: 0.03, overwrite: true
+        })
+      });
+    }
+
+    // Heading words rise in once
+    gsap.utils.toArray('.h2.split').forEach((h) => {
+      const words = h.querySelectorAll('.word');
+      if (!words.length) return;
+      gsap.from(words, {
+        yPercent: 60, opacity: 0, duration: 0.6, ease: 'power3.out', stagger: 0.05,
+        scrollTrigger: { trigger: h, start: 'top 85%', toggleActions: 'play none none reverse' }
+      });
+    });
+
+    if (highFX && window.ScrollTrigger) {
+      gsap.utils.toArray('.waifu__frame').forEach((frame) => {
+        gsap.to(frame, {
+          y: -12, ease: 'none',
+          scrollTrigger: { trigger: frame, start: 'top bottom', end: 'bottom top', scrub: 0.55 }
+        });
+      });
+    }
   }
 
   function applyFxRuntime() {
     if (fxEnabled) {
-      enableAnimations();
+      initAnimations();
+      if (window.ScrollTrigger) {
+        ScrollTrigger.getAll().forEach((tr) => tr.enable(false));
+        ScrollTrigger.refresh(true);
+      }
+      syncShine();
     } else {
-      disableAnimations();
+      killShine();
+      window.ScrollTrigger?.getAll().forEach((tr) => tr.disable(false));
+      setStaticVisibleState();
     }
-  }
-
-  function initAnimations() {
-    if (reduceMotion || !fxEnabled || !window.gsap) return;
-    if (animationsBooted) return;
-
-    // Split headings/subtitles (only once)
-    if (!splitBooted) {
-      try {
-        const splitEls = $$('.split');
-        splitEls.forEach((el) => new SplitType(el, { types: 'words,chars' }));
-      } catch {}
-      splitBooted = true;
-    }
-
-    if (window.ScrollTrigger) gsap.registerPlugin(ScrollTrigger);
-
-    // Sections: one trigger per section (fine)
-    gsap.utils.toArray('.section').forEach((sec) => {
-      gsap.from(sec, {
-        opacity: 0,
-        y: 18,
-        duration: 0.8,
-        ease: 'power3.out',
-        scrollTrigger: {
-          trigger: sec,
-          start: 'top 80%',
-          toggleActions: 'play none none reverse'
-        }
-      });
-    });
-
-    // Cards: batch triggers for better perf (many cards)
-    if (window.ScrollTrigger && ScrollTrigger.batch) {
-      ScrollTrigger.batch('.card', {
-        start: 'top 85%',
-        once: false,
-        onEnter: (batch) => gsap.fromTo(batch, { opacity: 0, y: 14 }, {
-          opacity: 1, y: 0, duration: 0.6, ease: 'power3.out', stagger: 0.06, overwrite: true
-        }),
-        onLeaveBack: (batch) => gsap.to(batch, { opacity: 0, y: 14, duration: 0.35, ease: 'power2.out', stagger: 0.03, overwrite: true })
-      });
-    } else {
-      gsap.utils.toArray('.card').forEach((card) => {
-        gsap.from(card, {
-          opacity: 0,
-          y: 14,
-          duration: 0.6,
-          ease: 'power3.out',
-          scrollTrigger: { trigger: card, start: 'top 85%', toggleActions: 'play none none reverse' }
-        });
-      });
-    }
-
-    // Waifu parallax: only in highFX
-    if (highFX && window.ScrollTrigger) {
-      gsap.utils.toArray('.waifu__frame').forEach((frame) => {
-        gsap.to(frame, {
-          y: -12,
-          ease: 'none',
-          scrollTrigger: {
-            trigger: frame,
-            start: 'top bottom',
-            end: 'bottom top',
-            scrub: 0.55
-          }
-        });
-      });
-    }
-
-    // Shine on primary buttons: only in highFX
-    if (highFX) {
-      gsap.utils.toArray('.btn .btn__shine').forEach((s) => {
-        gsap.to(s, { xPercent: 55, duration: 2.6, ease: 'power2.inOut', repeat: -1, yoyo: true });
-      });
-    }
-
-    animationsBooted = true;
-    syncShine();
-
   }
   applyFxRuntime();
 
-  // ===== Active nav link (deterministic + last-section safe) =====
+  // ===== Active nav link =====
   function initActiveNav() {
     const links = $$('.nav__a');
     if (!links.length) return;
 
     const sections = links
-      .map(l => l.getAttribute('href'))
-      .filter(h => h && h.startsWith('#') && h !== '#')
-      .filter(h => h !== '#top')
-      .map(h => ({ href: h, el: document.querySelector(h) }))
-      .filter(x => x.el);
+      .map((l) => l.getAttribute('href'))
+      .filter((h) => h && h.length > 1 && h !== '#top')
+      .map((h) => ({ href: h, el: document.querySelector(h) }))
+      .filter((x) => x.el);
 
     let ordered = [];
     const recalc = () => {
-      ordered = sections
-        .map(s => ({ ...s, top: getAbsTop(s.el) }))
-        .sort((a, b) => a.top - b.top);
+      ordered = sections.map((s) => ({ ...s, top: getAbsTop(s.el) })).sort((a, b) => a.top - b.top);
     };
     recalc();
 
+    let current = '';
     const setActive = (href) => {
+      if (href === current) return;
+      current = href;
       links.forEach((l) => {
-        const isActive = l.getAttribute('href') === href;
-        l.classList.toggle('is-active', isActive);
-        if (isActive) l.setAttribute('aria-current', 'location');
-        else l.removeAttribute('aria-current');
+        const on = l.getAttribute('href') === href;
+        l.classList.toggle('is-active', on);
+        if (on) {
+          l.setAttribute('aria-current', 'location');
+          // Keep the active pill visible in the horizontally scrolling mobile nav
+          const nav = l.parentElement;
+          if (nav && nav.scrollWidth > nav.clientWidth) {
+            nav.scrollTo({ left: l.offsetLeft - nav.clientWidth / 2 + l.offsetWidth / 2, behavior: 'auto' });
+          }
+        } else {
+          l.removeAttribute('aria-current');
+        }
       });
     };
 
-    // Marker line (below fixed header). Using a probe point fixes "last section never reaches top" cases.
-    const headerOffset = 86;
-    const probeFrac = 0.28; // probe point inside viewport
-
-    let scheduled = false;
-
+    let queued = false;
     const update = () => {
-      scheduled = false;
-      if (!ordered.length) { setActive('#top'); return; }
+      queued = false;
+      if (!ordered.length) return setActive('#top');
+      const y = scrollY();
+      const probe = y + headerH() + window.innerHeight * 0.28;
+      if (probe < ordered[0].top - 20) return setActive('#top');
+      if (y >= root.scrollHeight - root.clientHeight - 2) return setActive(ordered[ordered.length - 1].href);
 
-      const doc = document.documentElement;
-      const y = (window.scrollY || doc.scrollTop || 0);
-      const vh = window.innerHeight || doc.clientHeight || 1;
-      const probe = y + headerOffset + (vh * probeFrac);
-
-      // Top state
-      if (probe < ordered[0].top - 20) { setActive('#top'); return; }
-
-      // Bottom state -> force last
-      const maxY = Math.max(0, doc.scrollHeight - doc.clientHeight);
-      if (y >= maxY - 2) { setActive(ordered[ordered.length - 1].href); return; }
-
-      // Binary search: last section whose top <= probe
       let lo = 0, hi = ordered.length - 1, ans = 0;
       while (lo <= hi) {
         const mid = (lo + hi) >> 1;
-        if (ordered[mid].top <= probe) { ans = mid; lo = mid + 1; }
-        else { hi = mid - 1; }
+        if (ordered[mid].top <= probe) { ans = mid; lo = mid + 1; } else { hi = mid - 1; }
       }
       setActive(ordered[ans].href);
     };
-
     const schedule = () => {
-      if (scheduled) return;
-      scheduled = true;
+      if (queued) return;
+      queued = true;
       requestAnimationFrame(update);
     };
 
     window.addEventListener('scroll', schedule, { passive: true });
     window.addEventListener('resize', () => { recalc(); schedule(); }, { passive: true });
-
+    window.addEventListener('layoutchange', () => { recalc(); schedule(); });
     requestIdle(() => { recalc(); schedule(); }, 300);
-
     schedule();
   }
   initActiveNav();
 
-  // ===== Sakura / petals canvas (cached gradient + adaptive DPR) =====
+  // ===== Sakura petals canvas =====
   function initPetals() {
     const canvas = $('#petals');
-    if (!canvas) return;
+    const ctx = canvas?.getContext('2d', { alpha: true });
+    if (!ctx || reduceMotion) { if (canvas) canvas.style.opacity = '0'; return; }
 
-    const ctx = canvas.getContext('2d', { alpha: true, desynchronized: true });
-    if (!ctx) return;
-
-    let W = 0, H = 0, dpr = 1;
+    let W = 0, H = 0;
     let grad = null;
-    let a1 = '#ff4bd8', a2 = '#4bf2ff';
-
-    const computeDpr = () => {
-      const raw = window.devicePixelRatio || 1;
-      const px = (window.innerWidth * window.innerHeight);
-      // cap DPR on huge screens for perf
-      if (px > 2_000_000) return clamp(raw, 1, 1.5);
-      return clamp(raw, 1, 2);
-    };
 
     const refreshThemeColors = () => {
       const cs = getComputedStyle(root);
-      a1 = (cs.getPropertyValue('--accent') || '#ff4bd8').trim();
-      a2 = (cs.getPropertyValue('--accent2') || '#4bf2ff').trim();
       grad = ctx.createLinearGradient(0, 0, W, H);
-      grad.addColorStop(0, a1);
-      grad.addColorStop(1, a2);
+      grad.addColorStop(0, cs.getPropertyValue('--accent').trim() || '#ff4bd8');
+      grad.addColorStop(1, cs.getPropertyValue('--accent2').trim() || '#4bf2ff');
     };
 
     const setSize = () => {
-      dpr = computeDpr();
-      W = Math.floor(window.innerWidth);
-      H = Math.floor(window.innerHeight);
+      const raw = window.devicePixelRatio || 1;
+      const dpr = clamp(raw, 1, window.innerWidth * window.innerHeight > 2e6 ? 1.5 : 2);
+      W = window.innerWidth;
+      H = window.innerHeight;
       canvas.width = Math.floor(W * dpr);
       canvas.height = Math.floor(H * dpr);
-      canvas.style.width = W + 'px';
-      canvas.style.height = H + 'px';
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       refreshThemeColors();
     };
     setSize();
 
-    const maxPetals = highFX ? 22 : 12;
-    const petals = Array.from({ length: maxPetals }, () => ({
+    const petals = Array.from({ length: highFX ? 22 : 12 }, () => ({
       x: Math.random() * W,
       y: Math.random() * H,
       r: 6 + Math.random() * 10,
@@ -850,75 +743,57 @@
       ph: Math.random() * Math.PI * 2
     }));
 
-    let running = !reduceMotion && fxEnabled;
-    canvas.style.opacity = running ? '1' : '0';
-    document.addEventListener('visibilitychange', () => {
-      running = !document.hidden && !reduceMotion && fxEnabled;
-      if (!running) ctx.clearRect(0, 0, W, H);
-      canvas.style.opacity = running ? '1' : '0';
-    }, { passive: true });
-
-    window.addEventListener('fxchange', (ev) => {
-      running = !document.hidden && !reduceMotion && !!ev?.detail?.fxEnabled;
-      if (!running) ctx.clearRect(0, 0, W, H);
-      canvas.style.opacity = running ? '1' : '0';
-    }, { passive: true });
-
-    window.addEventListener('themechange', () => {
-      // rebuild gradient only, cheap
-      refreshThemeColors();
-    }, { passive: true });
-
-    const drawPetal = (p, t) => {
-      const wob = Math.sin(t * 0.0012 + p.ph) * p.wob;
-      const x = p.x + wob;
-      const y = p.y;
-
+    const drawPetal = (p, time) => {
       ctx.save();
-      ctx.translate(x, y);
+      ctx.translate(p.x + Math.sin(time * 0.0012 + p.ph) * p.wob, p.y);
       ctx.rotate(p.rot);
       ctx.scale(1, 0.75);
-
       ctx.beginPath();
       ctx.moveTo(0, -p.r);
       ctx.quadraticCurveTo(p.r * 0.9, -p.r * 0.2, 0, p.r);
       ctx.quadraticCurveTo(-p.r * 0.9, -p.r * 0.2, 0, -p.r);
-      ctx.closePath();
-
       ctx.fill();
       ctx.restore();
     };
 
+    // The loop only runs while petals are visible: no idle rAF when FX is off or the tab is hidden.
+    let rafId = 0;
     let lastT = 0;
-    const step = (t) => {
-      if (!running) return requestAnimationFrame(step);
-
-      const dt = Math.min(32, t - lastT || 16);
-      lastT = t;
-
+    const step = (time) => {
+      const dt = Math.min(32, time - lastT || 16);
+      lastT = time;
       ctx.clearRect(0, 0, W, H);
       ctx.globalAlpha = highFX ? 0.22 : 0.16;
       ctx.fillStyle = grad;
-
       for (const p of petals) {
-        p.x += p.vx * (dt * 0.06);
-        p.y += p.vy * (dt * 0.06);
-        p.rot += p.vr * (dt * 0.9);
-
+        p.x += p.vx * dt * 0.06;
+        p.y += p.vy * dt * 0.06;
+        p.rot += p.vr * dt * 0.9;
         if (p.y > H + 40) { p.y = -40; p.x = Math.random() * W; }
         if (p.x < -60) p.x = W + 60;
-
-        drawPetal(p, t);
+        drawPetal(p, time);
       }
-
-      requestAnimationFrame(step);
+      rafId = requestAnimationFrame(step);
     };
 
-    if (!reduceMotion) requestAnimationFrame(step);
+    const sync = () => {
+      const run = fxEnabled && !document.hidden;
+      canvas.style.opacity = run ? '1' : '0';
+      if (run && !rafId) {
+        lastT = performance.now();
+        rafId = requestAnimationFrame(step);
+      } else if (!run && rafId) {
+        cancelAnimationFrame(rafId);
+        rafId = 0;
+        ctx.clearRect(0, 0, W, H);
+      }
+    };
 
-    window.addEventListener('resize', () => {
-      setSize();
-    }, { passive: true });
+    document.addEventListener('visibilitychange', sync);
+    window.addEventListener('fxchange', sync);
+    window.addEventListener('themechange', refreshThemeColors);
+    window.addEventListener('resize', setSize, { passive: true });
+    sync();
   }
   initPetals();
 
@@ -926,48 +801,25 @@
   const yearEl = $('#year');
   if (yearEl) yearEl.textContent = String(new Date().getFullYear());
 
-  // ===== Auto performance monitor -> LowFX mode =====
-  // If we detect sustained low FPS, we drop the most expensive effects.
-  let lowFX = false;
-  let frames = 0;
-  let acc = 0;
-  let last = performance.now();
-  const warmupUntil = last + 2200;
-
-  function enableLowFX() {
-    if (lowFX) return;
-    lowFX = true;
-    highFX = false;
-    root.classList.add('lowfx');
-
-    // Also stop heavy continuous GSAP timelines (button shine) but keep scroll triggers
-    if (window.gsap) {
-      gsap.globalTimeline.getChildren(true, true, false).forEach(tl => {
-        // kill only infinite ones to reduce CPU
-        try {
-          if (tl.repeat && tl.repeat() === -1) tl.kill();
-        } catch {}
-      });
-    }
+  // ===== Auto performance guard =====
+  // Sample FPS for a few seconds after load; on sustained low FPS drop the heaviest effects, then stop sampling.
+  if (!reduceMotion && highFX) {
+    let frames = 0, acc = 0, last = performance.now();
+    const start = last;
+    const sample = (now) => {
+      const dt = now - last;
+      last = now;
+      if (now - start > 2200 && dt > 0 && dt < 200) { frames++; acc += dt; }
+      if (frames >= 60) {
+        if (1000 / (acc / frames) < 48) {
+          highFX = false;
+          applyFxClasses();
+          killShine();
+        }
+        return;
+      }
+      if (now - start < 12000) requestAnimationFrame(sample);
+    };
+    requestAnimationFrame(sample);
   }
-
-  function fpsLoop(now) {
-    const dt = now - last;
-    last = now;
-    if (dt > 0 && dt < 200) {
-      frames++;
-      acc += dt;
-    }
-
-    // check every ~30 frames after warmup
-    if (now > warmupUntil && frames >= 30) {
-      const fps = 1000 / (acc / frames);
-      frames = 0; acc = 0;
-      if (fps < 48) enableLowFX();
-    }
-
-    requestAnimationFrame(fpsLoop);
-  }
-
-  if (!reduceMotion) requestAnimationFrame(fpsLoop);
 })();
