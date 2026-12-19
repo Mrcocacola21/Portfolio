@@ -1039,10 +1039,21 @@ body{
 .pointer--right .bubble::after{ right: 28px; }
 .pointers.is-in .bubble{ opacity: 1; transform: none; }
 
+/* Wide screens: same idea, sized to the gutter girls */
+@media (min-width: 1480px){
+  .tiles-wrap{ min-height: calc(min(calc(50vw - var(--max) / 2 - 22px), 250px) * 1.15 + 10px); }
+}
+
 /* Mid screens: no room in the page gutters, so the girls move inside the container
    and the grid narrows between them */
 @media (min-width: 981px) and (max-width: 1479px){
-  .tiles-wrap{ --side: clamp(118px, 10vw, 150px); padding-inline: var(--side); }
+  /* min-height keeps a short (filtered) grid tall enough that the girls and their
+     bubbles never climb over the filters above */
+  .tiles-wrap{
+    --side: clamp(118px, 10vw, 150px);
+    padding-inline: var(--side);
+    min-height: calc(var(--side) * 1.25 + 36px);
+  }
   .pointers{ inset: 0 var(--side); }
   .pointer--left{ width: calc(var(--side) - 8px); }
   .pointer--right{ width: calc(var(--side) - 4px); }
