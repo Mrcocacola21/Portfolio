@@ -466,6 +466,7 @@
       });
     };
     const unpush = (t) => ['--px', '--py', '--ps'].forEach((v) => t.style.removeProperty(v));
+
     grid.addEventListener('mouseleave', () => tiles.forEach(unpush));
     window.addEventListener('fxchange', () => tiles.forEach(unpush));
 
